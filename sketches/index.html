@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>VoxType UI 设计方案对比</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: #0a0a0f;
+  color: #d0d0e0;
+  padding:40px 24px;
+}
+h1 {
+  text-align:center; font-size:32px; font-weight:700;
+  background:linear-gradient(135deg,#14b8a6,#06b6d4);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  margin-bottom:8px;
+}
+.subtitle {
+  text-align:center; color:#6b6b80; font-size:14px; margin-bottom:40px;
+}
+table {
+  width:100%; max-width:1000px; margin:0 auto;
+  border-collapse:separate; border-spacing:0;
+  border-radius:16px; overflow:hidden;
+  background:rgba(255,255,255,.02);
+  border:1px solid rgba(255,255,255,.04);
+}
+th {
+  padding:16px 20px; text-align:left;
+  font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:1px;
+  background:rgba(255,255,255,.02);
+  border-bottom:1px solid rgba(255,255,255,.04);
+}
+td {
+  padding:14px 20px; font-size:13px; line-height:1.6;
+  border-bottom:1px solid rgba(255,255,255,.02);
+  vertical-align:top;
+}
+tr:last-child td { border-bottom:none; }
+.variant-name { font-weight:700; font-size:14px; }
+.variant-01 { color:#14b8a6; }
+.variant-02 { color:#6b7280; }
+.variant-03 { color:#818cf8; }
+
+.preview-links {
+  max-width:1000px; margin:30px auto;
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;
+}
+.preview-card {
+  background:rgba(255,255,255,.02);
+  border:1px solid rgba(255,255,255,.04);
+  border-radius:16px; padding:20px; text-align:center;
+  text-decoration:none; color:inherit; transition:all .3s;
+  display:block;
+}
+.preview-card:hover {
+  border-color:#14b8a6; background:rgba(20,184,166,.02);
+  transform:translateY(-2px);
+}
+.preview-card .num {
+  font-size:40px; font-weight:800; margin-bottom:4px;
+}
+.preview-card .name { font-size:16px; font-weight:600; margin-bottom:6px; }
+.preview-card .desc { font-size:12px; color:#6b6b80; line-height:1.5; }
+.preview-card .open {
+  display:inline-block; margin-top:12px; padding:6px 20px;
+  border-radius:8px; font-size:12px; font-weight:600;
+}
+
+.recommend-box {
+  max-width:1000px; margin:40px auto;
+  background:linear-gradient(135deg,rgba(20,184,166,.04),rgba(99,102,241,.04));
+  border:1px solid rgba(20,184,166,.1);
+  border-radius:16px; padding:24px 32px;
+}
+.recommend-box h3 { font-size:14px; color:#14b8a6; margin-bottom:8px; }
+.recommend-box p { font-size:13px; color:#999; line-height:1.7; }
+@media (max-width:768px) {
+  .preview-links { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<h1>VoxType UI 设计 · 三套方案</h1>
+<p class="subtitle">选择你喜欢的风格，我来把代码实现到客户端中</p>
+
+<div class="preview-links">
+  <a class="preview-card" href="./01-cyberpunk-neon/index.html" target="_blank">
+    <div class="num" style="color:#14b8a6">01</div>
+    <div class="name" style="color:#14b8a6">Cyberpunk Neon</div>
+    <div class="desc">赛博朋克霓虹风<br>发光边框 · 扫描线 · 动态声波环<br>HUD 面板 · 霓虹按键</div>
+    <div class="open" style="background:rgba(20,184,166,.1);color:#14b8a6">预览 →</div>
+  </a>
+  <a class="preview-card" href="./02-glass-minimal/index.html" target="_blank">
+    <div class="num" style="color:#6b7280">02</div>
+    <div class="name" style="color:#6b7280">Glass Minimal</div>
+    <div class="desc">极简玻璃质感<br>毛玻璃卡片 · 柔和光晕<br>极低声波条 · Apple 风格</div>
+    <div class="open" style="background:rgba(255,255,255,.06);color:#ccc">预览 →</div>
+  </a>
+  <a class="preview-card" href="./03-holographic/index.html" target="_blank">
+    <div class="num" style="color:#818cf8">03</div>
+    <div class="name" style="color:#818cf8">Holographic</div>
+    <div class="desc">全息投影科技风<br>3D 旋转元素 · 粒子星空<br>全息声波 · 渐变文字</div>
+    <div class="open" style="background:rgba(99,102,241,.1);color:#818cf8">预览 →</div>
+  </a>
+</div>
+
+<table>
+  <tr>
+    <th>维度</th>
+    <th>#01 Cyberpunk Neon</th>
+    <th>#02 Glass Minimal</th>
+    <th>#03 Holographic</th>
+  </tr>
+  <tr>
+    <td><strong>视觉风格</strong></td>
+    <td>赛博朋克 / 霓虹 / 游戏感</td>
+    <td>苹果 / Linear / 克制精致</td>
+    <td>科幻电影 HUD / 全息投影</td>
+  </tr>
+  <tr>
+    <td><strong>色彩</strong></td>
+    <td>青绿 + 粉 + 深黑</td>
+    <td>青绿 + 紫 + 灰黑</td>
+    <td>青绿渐变 → 紫 → 粉</td>
+  </tr>
+  <tr>
+    <td><strong>按键设计</strong></td>
+    <td>霓虹发光键帽 + 3D 按压感</td>
+    <td>简洁圆角键 + 微边框</td>
+    <td>全息透明键 + 顶部发光条</td>
+  </tr>
+  <tr>
+    <td><strong>登录界面</strong></td>
+    <td>旋转背景光 + 发光 Logo</td>
+    <td>毛玻璃卡片 + 柔和光晕</td>
+    <td>全息圆环 Logo + 粒子背景</td>
+  </tr>
+  <tr>
+    <td><strong>主界面</strong></td>
+    <td>脉冲声波环 + 霓虹中心</td>
+    <td>声波条 + 柔和圆点</td>
+    <td>3D 旋转球体 + 全息声波</td>
+  </tr>
+  <tr>
+    <td><strong>新手友好</strong></td>
+    <td>⭐⭐ 较花哨</td>
+    <td>⭐⭐⭐⭐⭐ 最友好</td>
+    <td>⭐⭐⭐ 适中</td>
+  </tr>
+  <tr>
+    <td><strong>技术感觉</strong></td>
+    <td>⭐⭐⭐⭐ 强</td>
+    <td>⭐⭐⭐ 适中</td>
+    <td>⭐⭐⭐⭐⭐ 极强</td>
+  </tr>
+  <tr>
+    <td><strong>实现难度</strong></td>
+    <td>中等（CSS 动画）</td>
+    <td>低（主要还是毛玻璃）</td>
+    <td>中高（3D 旋转 + 粒子）</td>
+  </tr>
+</table>
+
+<div class="recommend-box">
+  <h3>💡 我的建议</h3>
+  <p>
+    <strong>选 #01 Cyberpunk Neon</strong> — 语音键盘本身就是工具型产品，霓虹按键设计让快捷键一目了然，动态声波环直观反馈录音状态。如果觉得太花，可以用 #01 的按键 + #03 的渐变文字配色做融合。<br><br>
+    <strong>选 #03 Holographic</strong> — 如果你想要最强烈的科技感区分度，全息风格最独特。<br><br>
+    <strong>选 #02 Glass Minimal</strong> — 适合保守路线，但和现有 v0.1 差距不大。
+  </p>
+</div>
+
+<div class="footer" style="text-align:center;margin-top:32px;color:#6b6b80;font-size:12px">
+  文件位置: voxtype-v0.1\sketches\ — 双击任意 index.html 在浏览器中预览
+</div>
+</body>
+</html>

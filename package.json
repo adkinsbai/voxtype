@@ -1,0 +1,42 @@
+{
+  "name": "voxtype",
+  "version": "0.2.0",
+  "description": "VoxType 语音键盘 — Streaming Edition",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "puppeteer": "^24.43.0",
+    "uiohook-napi": "^1.5.5"
+  },
+  "build": {
+    "appId": "com.voxtype.app",
+    "productName": "VoxType",
+    "files": [
+      "**/*",
+      "!node_modules/electron-builder/**",
+      "!dist/**"
+    ],
+    "asarUnpack": [
+      "agent/**"
+    ],
+    "win": {
+      "requestedExecutionLevel": "requireAdministrator",
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowElevation": true,
+      "createDesktopShortcut": false,
+      "createStartMenuShortcut": false,
+      "include": "build/installer.nsh"
+    }
+  }
+}

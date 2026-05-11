@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>VoxType — Holographic 方案</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: #08080e;
+  color: #d0d0e8;
+  overflow-x: hidden;
+}
+
+/* ── 浮动粒子 ── */
+.particles {
+  position:fixed; top:0; left:0; width:100%; height:100%;
+  pointer-events:none; z-index:0;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(20,184,166,.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 60%, rgba(99,102,241,.2) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 50% 30%, rgba(20,184,166,.25) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 80%, rgba(236,72,153,.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 10%, rgba(99,102,241,.25) 0%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 20% 90%, rgba(20,184,166,.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 80% 40%, rgba(236,72,153,.15) 0%, transparent 100%);
+}
+
+.header {
+  text-align:center; padding:48px 20px 12px; position:relative; z-index:1;
+}
+.header h1 {
+  font-size:48px; font-weight:700; color:transparent;
+  -webkit-background-clip:text; background-clip:text;
+  background-image:linear-gradient(135deg,#14b8a6 20%,#818cf8 50%,#ec4899 80%);
+  letter-spacing:-1px;
+  filter:drop-shadow(0 0 40px rgba(20,184,166,.15));
+}
+.header .sub {
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px; color:#6b6b80; letter-spacing:8px;
+  text-transform:uppercase; margin-top:4px;
+}
+
+.info {
+  max-width:800px; margin:28px auto; padding:0 24px; z-index:1; position:relative;
+  display:grid; grid-template-columns:1fr 1fr; gap:16px;
+}
+.info-box {
+  background:linear-gradient(135deg,rgba(20,184,166,.03),rgba(99,102,241,.03));
+  border:1px solid rgba(20,184,166,.08);
+  border-radius:16px; padding:16px 20px;
+  position:relative; overflow:hidden;
+}
+.info-box::before {
+  content:''; position:absolute; top:0; left:0; width:100%; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(20,184,166,.2),transparent);
+}
+.info-box h3 { font-size:11px; font-weight:600; color:rgba(20,184,166,.6); text-transform:uppercase; letter-spacing:2px; margin-bottom:8px; }
+.info-box p { font-size:13px; color:#777; line-height:1.7; }
+
+.gallery {
+  display:grid; grid-template-columns:1fr 1fr; gap:20px;
+  max-width:1100px; margin:32px auto; padding:0 24px;
+  position:relative; z-index:1;
+}
+.gallery.full { grid-template-columns:1fr; }
+
+.card {
+  background:linear-gradient(135deg,rgba(20,184,166,.02),rgba(99,102,241,.02));
+  border:1px solid rgba(20,184,166,.06);
+  border-radius:20px; overflow:hidden;
+  position:relative;
+}
+.card::before {
+  content:''; position:absolute; top:-1px; left:20%; width:60%; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(20,184,166,.15),transparent);
+}
+.card-header {
+  padding:14px 20px;
+  border-bottom:1px solid rgba(255,255,255,.02);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.card-header span { font-size:12px; color:#6b6b80; font-weight:500; }
+.card-header .tag {
+  font-size:10px; padding:3px 12px; border-radius:20px;
+  background:linear-gradient(135deg,rgba(20,184,166,.08),rgba(99,102,241,.08));
+  color:rgba(20,184,166,.8); font-weight:500;
+}
+.card-body { padding:24px; }
+
+/* ── 全息登录 ── */
+.holo-login {
+  width:100%; height:240px; border-radius:16px;
+  background:radial-gradient(ellipse at 50% 30%, rgba(20,184,166,.02) 0%, transparent 70%);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+  position:relative; overflow:hidden;
+}
+.holo-login::after {
+  content:''; position:absolute; bottom:0; left:0; width:100%; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(20,184,166,.1),rgba(99,102,241,.1),transparent);
+}
+.holo-logo {
+  width:50px; height:50px; border-radius:50%;
+  border:1px solid rgba(20,184,166,.2);
+  background:conic-gradient(from 0deg, rgba(20,184,166,.1), rgba(99,102,241,.1), rgba(236,72,153,.1), rgba(20,184,166,.1));
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; font-weight:700;
+  background-clip:padding-box;
+  color:rgba(20,184,166,.9);
+}
+.holo-title { font-size:18px; font-weight:600; color:#fff; letter-spacing:3px; }
+.holo-field {
+  width:200px; height:36px; border-radius:10px;
+  border:1px solid rgba(20,184,166,.06);
+  background:rgba(255,255,255,.02);
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; color:#555; font-family:'JetBrains Mono',monospace;
+}
+.holo-btn {
+  width:200px; height:38px; border:none; border-radius:10px;
+  background:rgba(20,184,166,.1);
+  border:1px solid rgba(20,184,166,.15);
+  color:rgba(20,184,166,.9);
+  font-size:13px; font-weight:600; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  transition:all .3s;
+  font-family:'JetBrains Mono',monospace; letter-spacing:2px;
+}
+.holo-btn:hover { background:rgba(20,184,166,.15); box-shadow:0 0 30px rgba(20,184,166,.06); }
+
+/* ── 全息主界面 ── */
+.holo-main {
+  width:100%; height:240px; border-radius:16px;
+  background:radial-gradient(ellipse at 50% 50%, rgba(20,184,166,.01) 0%, transparent 70%);
+  position:relative; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+/* 3D 全息投影效果 */
+.holo-sphere {
+  width:80px; height:80px; border-radius:50%;
+  border:1px solid rgba(20,184,166,.08);
+  position:relative;
+  animation:holo-rotate 6s linear infinite;
+  transform-style:preserve-3d;
+}
+.holo-sphere::before {
+  content:''; position:absolute; top:-20%; left:-20%; width:140%; height:140%;
+  border-radius:50%;
+  border:1px dashed rgba(99,102,241,.05);
+  animation:holo-ring 4s linear infinite;
+}
+.holo-sphere::after {
+  content:''; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:30px; height:30px; border-radius:50%;
+  background:rgba(20,184,166,.08);
+  box-shadow:0 0 40px rgba(20,184,166,.05), inset 0 0 20px rgba(20,184,166,.02);
+}
+@keyframes holo-rotate { to { transform:rotate(360deg); } }
+@keyframes holo-ring { to { transform:rotate(-360deg); } }
+
+/* 全息声波纹 */
+.holo-waves {
+  position:absolute; bottom:30px; left:10%; width:80%;
+  display:flex; align-items:flex-end; justify-content:center; gap:3px;
+  height:40px;
+}
+.holo-waves .b {
+  width:4px; border-radius:2px;
+  background:linear-gradient(180deg, transparent, rgba(20,184,166,.06));
+  animation:holo-bar 2s ease-in-out infinite;
+}
+.holo-waves .b:nth-child(1) { height:12px; animation-delay:0s; }
+.holo-waves .b:nth-child(2) { height:20px; animation-delay:.15s; }
+.holo-waves .b:nth-child(3) { height:28px; animation-delay:.3s; }
+.holo-waves .b:nth-child(4) { height:34px; animation-delay:.45s; }
+.holo-waves .b:nth-child(5) { height:28px; animation-delay:.6s; }
+.holo-waves .b:nth-child(6) { height:20px; animation-delay:.75s; }
+.holo-waves .b:nth-child(7) { height:12px; animation-delay:.9s; }
+@keyframes holo-bar {
+  0%,100% { opacity:.3; }
+  50% { opacity:1; background:linear-gradient(180deg,transparent,rgba(20,184,166,.15)); }
+}
+
+/* ── 全息按键 ── */
+.keys-holo {
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;
+}
+.key-h {
+  text-align:center; padding:20px 12px;
+  background:linear-gradient(135deg,rgba(20,184,166,.02),rgba(99,102,241,.02));
+  border:1px solid rgba(20,184,166,.04);
+  border-radius:16px; transition:all .3s; position:relative;
+}
+.key-h:hover { border-color:rgba(20,184,166,.1); }
+.key-h .cap {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:80px; height:46px; border-radius:8px; margin-bottom:10px;
+  background:rgba(255,255,255,.02);
+  border:1px solid rgba(20,184,166,.06);
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px; font-weight:500; color:rgba(20,184,166,.8);
+  position:relative; overflow:hidden;
+}
+.key-h .cap .topline {
+  position:absolute; top:0; left:0; width:100%; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(20,184,166,.15),transparent);
+}
+.key-h .cap.purple { border-color:rgba(99,102,241,.1); color:rgba(99,102,241,.8); }
+.key-h .lbl { font-size:13px; font-weight:500; color:#ddd; margin-bottom:3px; }
+.key-h .desc { font-size:11px; color:#6b6b80; }
+
+/* ── 全息数据面板 ── */
+.data-grid {
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;
+}
+.data-cell {
+  padding:16px; border-radius:14px;
+  border:1px solid rgba(20,184,166,.04);
+  background:linear-gradient(135deg,rgba(20,184,166,.02),rgba(99,102,241,.02));
+  text-align:center; position:relative;
+}
+.data-cell .big {
+  font-size:30px; font-weight:300; color:#fff;
+  font-family:'JetBrains Mono',monospace;
+}
+.data-cell .lbl { font-size:11px; color:#6b6b80; margin-top:4px; font-family:'JetBrains Mono',monospace; }
+.data-cell .meter {
+  width:100%; height:2px; margin-top:10px;
+  background:rgba(255,255,255,.02); border-radius:1px; overflow:hidden;
+}
+.data-cell .meter .f {
+  height:100%; border-radius:1px;
+  background:linear-gradient(90deg,#14b8a6,#818cf8);
+}
+
+/* ── 全息托盘 ── */
+.tray-holo {
+  width:200px; margin:0 auto;
+  background:rgba(12,12,20,.95);
+  border:1px solid rgba(20,184,166,.06);
+  border-radius:16px; padding:6px;
+  position:relative;
+}
+.tray-holo::before {
+  content:''; position:absolute; top:-1px; left:10%; width:80%; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(20,184,166,.1),transparent);
+}
+.tray-holo .item {
+  display:flex; align-items:center; gap:10px;
+  padding:8px 14px; border-radius:10px; cursor:pointer;
+  font-size:12px; color:#999; transition:all .15s;
+}
+.tray-holo .item:hover { background:rgba(20,184,166,.03); color:#ccc; }
+.tray-holo .sep { height:1px; background:rgba(20,184,166,.03); margin:4px 10px; }
+
+.design-badge {
+  position:fixed; top:20px; right:20px; z-index:100;
+  padding:6px 16px; border-radius:20px;
+  background:rgba(20,184,166,.03); border:1px solid rgba(20,184,166,.08);
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px; color:rgba(20,184,166,.6); letter-spacing:2px;
+}
+
+.footer { text-align:center; padding:40px; color:#6b6b80; font-size:12px; z-index:1; position:relative; }
+
+@media (max-width:768px) {
+  .gallery { grid-template-columns:1fr; }
+  .info { grid-template-columns:1fr; }
+  .keys-holo { grid-template-columns:1fr; }
+  .data-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<div class="particles"></div>
+
+<div class="design-badge">#03 HOLOGRAPHIC</div>
+
+<div class="header">
+  <h1>VOXTYPE</h1>
+  <div class="sub">Speak · Type · Done</div>
+</div>
+
+<div class="info">
+  <div class="info-box">
+    <h3>◈ 设计语言</h3>
+    <p>全息投影科技风。渐变线性边框 + 悬浮粒子背景 + 3D 旋转元素 + 极细科技线。科幻电影 HUD 既视感。</p>
+  </div>
+  <div class="info-box">
+    <h3>◈ 核心元素</h3>
+    <p>全息球体 3D 旋转 · 粒子星空背景 · 全息声波条 · 渐变文字 · 双色渐变 (青绿→紫→粉) · 极细边框</p>
+  </div>
+</div>
+
+<div class="gallery">
+  <div class="card">
+    <div class="card-header"><span>登录界面</span><span class="tag">HOLO LOGIN</span></div>
+    <div class="card-body">
+      <div class="holo-login">
+        <div class="holo-logo">VK</div>
+        <div class="holo-title">VoxType</div>
+        <div class="holo-field">user@email.com</div>
+        <div class="holo-field" style="opacity:.6">············</div>
+        <div class="holo-btn">ENTER →</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span>主界面 · 待命 / 录音</span><span class="tag">HOLO HUD</span></div>
+    <div class="card-body">
+      <div class="holo-main">
+        <div class="holo-sphere"></div>
+        <div class="holo-waves">
+          <div class="b"></div><div class="b"></div><div class="b"></div>
+          <div class="b"></div><div class="b"></div><div class="b"></div>
+          <div class="b"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="gallery full">
+  <div class="card">
+    <div class="card-header"><span>全息按键</span><span class="tag">HOLO KEYS</span></div>
+    <div class="card-body">
+      <div class="keys-holo">
+        <div class="key-h">
+          <div class="cap">
+            <div class="topline"></div>
+            ALT <span style="font-size:7px;position:absolute;bottom:5px;color:#555;letter-spacing:1px">PTT</span>
+          </div>
+          <div class="lbl">按住说话</div>
+          <div class="desc">全息青绿键</div>
+        </div>
+        <div class="key-h">
+          <div class="cap purple">
+            <div class="topline"></div>
+            Ctrl+Shift <span style="font-size:7px;position:absolute;bottom:5px;color:#555;letter-spacing:1px">AI</span>
+          </div>
+          <div class="lbl">AI 编辑</div>
+          <div class="desc">全息紫色键</div>
+        </div>
+        <div class="key-h">
+          <div class="cap" style="width:60px;height:36px;font-size:10px">
+            <div class="topline"></div>
+            Esc
+          </div>
+          <div class="lbl">取消</div>
+          <div class="desc">功能键</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="gallery full">
+  <div class="card">
+    <div class="card-header"><span>全息数据</span><span class="tag">HOLO METRICS</span></div>
+    <div class="card-body">
+      <div class="data-grid">
+        <div class="data-cell">
+          <div class="big">33</div>
+          <div class="lbl">STT / 50 min</div>
+          <div class="meter"><div class="f" style="width:66%"></div></div>
+        </div>
+        <div class="data-cell">
+          <div class="big">18</div>
+          <div class="lbl">AI / 30</div>
+          <div class="meter"><div class="f" style="width:60%"></div></div>
+        </div>
+        <div class="data-cell">
+          <div class="big">12.8k</div>
+          <div class="lbl">CHARS</div>
+          <div class="meter"><div class="f" style="width:45%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="gallery full">
+  <div class="card">
+    <div class="card-header"><span>系统托盘</span><span class="tag">HOLO TRAY</span></div>
+    <div class="card-body" style="display:flex;justify-content:center">
+      <div class="tray-holo">
+        <div class="item"><span style="color:#14b8a6">⊡</span> 打开 VoxType</div>
+        <div class="item"><span style="color:#10b981">●</span> 引擎运行中</div>
+        <div class="sep"></div>
+        <div class="item">⚙ 设置</div>
+        <div class="item" style="color:#ef4444">⊘ 退出</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">VoxType v0.1 — Holographic Variant · Design Mockup</div>
+</body>
+</html>

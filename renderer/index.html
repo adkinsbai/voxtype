@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>VoxType</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ── 登录页 ── -->
+<div id="login-screen">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="logo-mark">VT</div>
+        <span class="logo-text">VoxType</span>
+      </div>
+      <h2 class="login-title" id="login-title">欢迎回来</h2>
+      <p class="login-sub" id="login-sub">登录以继续使用语音键盘</p>
+
+      <div class="form-group">
+        <label>邮箱</label>
+        <input type="email" id="login-email" placeholder="your@email.com" autofocus>
+      </div>
+      <div class="form-group">
+        <label>密码</label>
+        <input type="password" id="login-password" placeholder="••••••••">
+      </div>
+
+      <div id="login-error" class="error-msg"></div>
+
+      <div class="form-options">
+        <label class="checkbox-wrap">
+          <input type="checkbox" id="remember-me" checked>
+          <span>记住我</span>
+        </label>
+      </div>
+
+      <button id="login-btn" class="btn-primary" onclick="doLogin()">
+        <span id="login-btn-text">登录</span>
+      </button>
+
+      <div class="login-switch">
+        <span id="register-toggle" onclick="toggleRegister()">没有账号？立即注册</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 主界面 ── -->
+<div id="main-screen" style="display:none">
+
+  <!-- Header / Status Bar -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="status-group">
+        <div class="status-dot" id="conn-dot"></div>
+        <span class="status-text" id="conn-text">离线</span>
+      </div>
+    </div>
+    <div class="window-controls">
+      <button class="wc-btn minimize" onclick="window.vk?.minimize?.()">—</button>
+      <button class="wc-btn close-btn" onclick="window.vk?.close?.()">✕</button>
+    </div>
+  </header>
+
+  <!-- Body: sidebar + main -->
+  <div id="main-body" style="display:flex;flex:1;min-height:0">
+
+  <!-- 侧边栏 -->
+  <aside id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-mark small">VT</div>
+      <span class="name logo-text">VoxType</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item active" data-page="home">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+        语音输入
+      </button>
+      <button class="nav-item" data-page="stats">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        使用统计
+      </button>
+      <button class="nav-item" data-page="sub">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        订阅套餐
+      </button>
+      <button class="nav-item" data-page="settings">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        设置
+      </button>
+      <button class="nav-item" data-page="help">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        帮助
+      </button>
+      <button class="nav-item" data-page="feedback">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        反馈
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="nav-avatar">U</div>
+        <div class="user-meta">
+          <div class="user-name" id="nav-name">User</div>
+          <div class="user-email" id="nav-email">-</div>
+        </div>
+      </div>
+      <button class="logout-btn" id="logout-btn">退出登录</button>
+    </div>
+  </aside>
+
+  <!-- 内容区 -->
+  <div id="content">
+    <div id="pages">
+
+      <!-- HOME -->
+      <div class="page active" id="page-home">
+        <div class="page-content">
+
+          <div class="voice-card">
+            <div class="voice-indicator">
+              <div class="voice-ring" id="voice-ring"></div>
+              <div class="voice-icon" id="voice-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                  <line x1="12" y1="19" x2="12" y2="23"/>
+                  <line x1="8" y1="23" x2="16" y2="23"/>
+                </svg>
+              </div>
+            </div>
+            <div class="voice-state-text" id="state-label">待机中</div>
+            <div class="voice-state-sub" id="state-sub">按住 左 Alt 开始录音</div>
+
+            <div class="hotkey-row">
+              <div class="hotkey-item">
+                <kbd id="ptt-key-kbd">左 Alt</kbd>
+                <span>录音</span>
+              </div>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.25"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <div class="hotkey-item">
+                <kbd id="edit-key-kbd">右 Alt</kbd>
+                <span>AI 编辑</span>
+              </div>
+            </div>
+
+            <div id="engine-status" class="engine-btn engine-off">
+              <span class="engine-dot"></span><span id="engine-status-text">引擎启动中…</span>
+            </div>
+          </div>
+
+          <div class="quota-section">
+            <div class="section-title">本月用量</div>
+            <div class="quota-grid">
+              <div class="quota-card">
+                <div class="quota-header">
+                  <span class="quota-label">语音识别 (STT)</span>
+                  <span class="quota-nums"><span id="credit-stt-used">—</span> / <span id="credit-stt-total">—</span> <em>min</em></span>
+                </div>
+                <div class="quota-bar"><div class="quota-fill" id="credit-stt-bar" style="width:0%"></div></div>
+              </div>
+              <div class="quota-card">
+                <div class="quota-header">
+                  <span class="quota-label">AI 处理</span>
+                  <span class="quota-nums"><span id="credit-ai-used">—</span> / <span id="credit-ai-total">—</span> <em>次</em></span>
+                </div>
+                <div class="quota-bar"><div class="quota-fill" id="credit-ai-bar" style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-item">
+              <div class="stat-val" id="stat-stt">—</div>
+              <div class="stat-lbl">累计录音</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val" id="stat-ai">—</div>
+              <div class="stat-lbl">AI 调用</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val" id="stat-chars">—</div>
+              <div class="stat-lbl">处理文字</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-val" id="stat-saved">—</div>
+              <div class="stat-lbl">节省时间</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="page" id="page-stats">
+        <div class="page-content">
+          <div class="card">
+            <div class="card-title">使用趋势（近 14 天）</div>
+            <div class="chart-wrap"><canvas id="trends-chart"></canvas></div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <div class="card-title">功能分布</div>
+              <div class="chart-wrap sm"><canvas id="dist-chart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-title">当前订阅</div>
+              <div id="sub-summary-loading" class="loading-state"><div class="spinner"></div>加载中</div>
+              <div id="sub-summary" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBSCRIPTION -->
+      <div class="page" id="page-sub">
+        <div class="page-content">
+          <div class="card">
+            <div class="card-title">当前套餐</div>
+            <div id="current-sub"><div class="loading-state"><div class="spinner"></div>加载中</div></div>
+          </div>
+          <div class="card">
+            <div class="card-title">选择套餐</div>
+            <div class="plan-grid" id="plans-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="page" id="page-settings">
+        <div class="page-content">
+          <div class="card">
+            <div class="card-title">账户信息</div>
+            <div class="setting-row">
+              <div class="setting-lbl">邮箱</div>
+              <div class="setting-val" id="settings-email">—</div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-lbl">套餐</div>
+              <div class="setting-val"><span id="settings-tier" class="tier-badge">FREE</span></div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-lbl">本月 STT 用量</div>
+              <div class="setting-val" id="settings-stt-usage">— / — min</div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-lbl">本月 AI 用量</div>
+              <div class="setting-val" id="settings-ai-usage">— / — 次</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">系统</div>
+            <div class="setting-row">
+              <div class="setting-lbl">
+                <span>开机自启</span>
+                <span class="setting-desc">Windows 启动时自动运行 VoxType</span>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" id="cfg-autostart">
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">热键设置</div>
+            <div class="setting-row">
+              <div class="setting-lbl">
+                <span>语音录入 (PTT)</span>
+                <span class="setting-desc">按住说话，松手提交识别</span>
+              </div>
+              <button class="hotkey-capture-btn" id="ptt-key-btn" onclick="captureHotkey('ptt')">
+                <span id="ptt-key-display">左 Alt</span>
+              </button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-lbl">
+                <span>AI 编辑</span>
+                <span class="setting-desc">按住说编辑指令，松手自动修改上文</span>
+              </div>
+              <button class="hotkey-capture-btn" id="edit-key-btn" onclick="captureHotkey('edit')">
+                <span id="edit-key-display">右 Alt</span>
+              </button>
+            </div>
+            <div class="setting-row" style="justify-content:flex-end;border-bottom:none">
+              <button class="btn-sm" id="hotkey-save-btn" onclick="saveHotkeys()" disabled>保存并重启引擎</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HELP -->
+      <div class="page" id="page-help">
+        <div class="page-content">
+          <div class="card" id="tutorial-panel">
+            <div class="loading-state"><div class="spinner"></div>加载教程...</div>
+          </div>
+          <div class="card" id="faq-panel">
+            <div class="card-title">常见问题</div>
+            <div id="faq-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEEDBACK -->
+      <div class="page" id="page-feedback">
+        <div class="page-content">
+          <div class="card">
+            <div class="card-title">提交反馈</div>
+            <div class="form-group">
+              <label>类型</label>
+              <select id="fb-category">
+                <option value="bug">Bug 报告</option>
+                <option value="feature">功能建议</option>
+                <option value="other">其他</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>内容</label>
+              <textarea id="fb-content" placeholder="请描述你的问题或建议..."></textarea>
+            </div>
+            <button class="btn-primary sm" onclick="submitFeedback()">提交反馈</button>
+          </div>
+          <div class="card">
+            <div class="card-title">历史反馈</div>
+            <div id="fb-list"><div class="loading-state"><div class="spinner"></div>加载中</div></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /pages -->
+  </div><!-- /content -->
+  </div><!-- /main-body -->
+</div>
+
+<!-- Cat mascot — 状态表情猫 -->
+<svg class="cat-mascot" viewBox="0 0 64 64" fill="none">
+  <!-- 头部轮廓 -->
+  <ellipse class="cat-head" cx="32" cy="35" rx="18" ry="17" fill="#FFFFFF" stroke="#1A1A1E" stroke-width="1.8"/>
+  <!-- 耳朵 -->
+  <path class="cat-ear ear-l" d="M15 22 L8 7 L24 16 Z" fill="#FFFFFF" stroke="#1A1A1E" stroke-width="1.5" stroke-linejoin="round"/>
+  <path class="cat-ear ear-r" d="M49 22 L56 7 L40 16 Z" fill="#FFFFFF" stroke="#1A1A1E" stroke-width="1.5" stroke-linejoin="round"/>
+  <!-- 耳内粉色（极淡） -->
+  <path class="cat-ear-in ear-in-l" d="M15 21 L10 10 L22 17 Z" fill="rgba(0,0,0,0.04)" stroke="none"/>
+  <path class="cat-ear-in ear-in-r" d="M49 21 L54 10 L42 17 Z" fill="rgba(0,0,0,0.04)" stroke="none"/>
+
+  <!-- ====== 眼睛：待机（闭眼微笑） ====== -->
+  <g class="cat-state-idle">
+    <path d="M21 31 Q24 35 27 31" stroke="#1A1A1E" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    <path d="M37 31 Q40 35 43 31" stroke="#1A1A1E" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    <path d="M28 42 Q32 44 36 42" stroke="#1A1A1E" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- ====== 眼睛：录音中（睁大眼睛） ====== -->
+  <g class="cat-state-recording" style="display:none">
+    <ellipse cx="24" cy="31" rx="4.5" ry="5.5" fill="#1A1A1E"/>
+    <ellipse cx="40" cy="31" rx="4.5" ry="5.5" fill="#1A1A1E"/>
+    <ellipse cx="24" cy="30" rx="2" ry="3" fill="#FFFFFF"/>
+    <ellipse cx="40" cy="30" rx="2" ry="3" fill="#FFFFFF"/>
+    <circle cx="24" cy="31" r="1" fill="#1A1A1E"/>
+    <circle cx="40" cy="31" r="1" fill="#1A1A1E"/>
+    <path d="M29 43 Q32 45 35 43" stroke="#1A1A1E" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- ====== 眼睛：AI编辑中（眯眼向右看） ====== -->
+  <g class="cat-state-listening" style="display:none">
+    <path d="M20 31 Q24 34 28 31" stroke="#1A1A1E" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    <ellipse cx="41" cy="31" rx="4" ry="5" fill="#1A1A1E"/>
+    <ellipse cx="42" cy="30" rx="1.8" ry="2.5" fill="#FFFFFF"/>
+    <circle cx="42" cy="31" r="0.8" fill="#1A1A1E"/>
+    <path d="M28 42 Q32 44 36 42" stroke="#1A1A1E" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- ====== 眼睛：处理中（转圈圈） ====== -->
+  <g class="cat-state-processing" style="display:none">
+    <circle cx="24" cy="31" r="3" fill="none" stroke="#1A1A1E" stroke-width="1.5"/>
+    <circle cx="24" cy="31" r="1" fill="#1A1A1E"/>
+    <circle cx="40" cy="31" r="3" fill="none" stroke="#1A1A1E" stroke-width="1.5"/>
+    <circle cx="40" cy="31" r="1" fill="#1A1A1E"/>
+    <path d="M29 43 Q32 45 35 43" stroke="#1A1A1E" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- ====== 眼睛：完成（开心月牙） ====== -->
+  <g class="cat-state-done" style="display:none">
+    <path d="M20 31 Q24 28 28 31" stroke="#1A1A1E" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    <path d="M36 31 Q40 28 44 31" stroke="#1A1A1E" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    <path d="M28 43 Q32 46 36 43" stroke="#1A1A1E" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- 鼻子（所有状态共用） -->
+  <ellipse cx="32" cy="36" rx="1.5" ry="1" fill="#1A1A1E"/>
+  <!-- 胡须 -->
+  <line x1="7" y1="34" x2="18" y2="35" stroke="#1A1A1E" stroke-width="0.8" opacity="0.25"/>
+  <line x1="7" y1="38" x2="18" y2="38" stroke="#1A1A1E" stroke-width="0.8" opacity="0.25"/>
+  <line x1="57" y1="34" x2="46" y2="35" stroke="#1A1A1E" stroke-width="0.8" opacity="0.25"/>
+  <line x1="57" y1="38" x2="46" y2="38" stroke="#1A1A1E" stroke-width="0.8" opacity="0.25"/>
+</svg>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>VoxType — Glass Minimal 方案</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: #0c0c14;
+  color: #d4d4e0;
+  overflow-x: hidden;
+}
+
+/* ── 背景微光 ── */
+.bg-glow {
+  position:fixed; width:600px; height:600px; border-radius:50%;
+  filter:blur(120px); opacity:.08; pointer-events:none;
+  z-index:0;
+}
+.bg-glow.g1 { top:-200px; right:-100px; background:#14b8a6; }
+.bg-glow.g2 { bottom:-200px; left:-100px; background:#6366f1; }
+
+.header {
+  text-align:center; padding:52px 20px 16px; position:relative; z-index:1;
+}
+.header h1 {
+  font-size:36px; font-weight:600; color:#fff;
+  letter-spacing:-1px;
+}
+.header h1 span { color:#14b8a6; }
+.header .sub {
+  font-size:14px; color:#6b6b80; margin-top:6px;
+  font-weight:300; letter-spacing:2px;
+}
+
+.info {
+  max-width:800px; margin:28px auto; padding:0 24px; z-index:1; position:relative;
+  display:grid; grid-template-columns:1fr 1fr; gap:16px;
+}
+.info-box {
+  background:rgba(255,255,255,.03);
+  border:1px solid rgba(255,255,255,.04);
+  border-radius:16px; padding:16px 20px;
+  backdrop-filter:blur(12px);
+}
+.info-box h3 { font-size:11px; font-weight:600; color:#14b8a6; text-transform:uppercase; letter-spacing:2px; margin-bottom:8px; }
+.info-box p { font-size:13px; color:#888; line-height:1.7; }
+
+.gallery {
+  display:grid; grid-template-columns:1fr 1fr; gap:20px;
+  max-width:1100px; margin:32px auto; padding:0 24px;
+  position:relative; z-index:1;
+}
+.gallery.full { grid-template-columns:1fr; }
+
+.card {
+  background:rgba(255,255,255,.02);
+  border:1px solid rgba(255,255,255,.04);
+  border-radius:20px; overflow:hidden;
+  backdrop-filter:blur(16px);
+  transition:all .4s;
+}
+.card:hover { border-color:rgba(20,184,166,.15); }
+.card-header {
+  padding:14px 20px;
+  border-bottom:1px solid rgba(255,255,255,.03);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.card-header span { font-size:12px; color:#6b6b80; font-weight:500; }
+.card-header .tag {
+  font-size:10px; padding:3px 12px; border-radius:20px;
+  background:rgba(20,184,166,.06); color:#14b8a6; font-weight:500;
+}
+.card-body { padding:24px; }
+
+/* ── 登录 ── */
+.login-glass {
+  width:100%; height:240px; border-radius:16px;
+  background:radial-gradient(ellipse at 50% 40%, #14142a 0%, #0c0c14 70%);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px;
+  position:relative;
+}
+.login-glass .logo {
+  width:48px; height:48px; border-radius:16px;
+  background:rgba(20,184,166,.1);
+  border:1px solid rgba(20,184,166,.2);
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; font-weight:700; color:#14b8a6;
+}
+.login-glass .title { font-size:18px; font-weight:600; color:#fff; }
+.login-glass .field {
+  width:200px; height:36px; border-radius:12px;
+  border:1px solid rgba(255,255,255,.05);
+  background:rgba(255,255,255,.03);
+  display:flex; align-items:center; justify-content:center;
+  font-size:11px; color:#555; transition:all .2s;
+}
+.login-glass .field:focus-within { border-color:#14b8a6; box-shadow:0 0 0 4px rgba(20,184,166,.05); }
+.login-glass .btn {
+  width:200px; height:38px; border:none; border-radius:12px;
+  background:rgba(20,184,166,.9); color:#fff;
+  font-size:13px; font-weight:600; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  transition:all .2s;
+}
+.login-glass .btn:hover { background:rgba(20,184,166,1); box-shadow:0 0 30px rgba(20,184,166,.15); }
+
+/* ── 主界面 ── */
+.main-glass {
+  width:100%; height:240px; border-radius:16px;
+  background:radial-gradient(ellipse at 50% 50%, #14142a 0%, #0c0c14 70%);
+  position:relative; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+/* 极简声波 */
+.minimal-wave {
+  position:absolute; width:100%; height:100%;
+  display:flex; align-items:center; justify-content:center;
+}
+.minimal-wave .bar {
+  width:3px; height:20px; margin:0 2px;
+  border-radius:2px; background:rgba(20,184,166,.15);
+  animation:wave-bar 1.5s ease-in-out infinite;
+}
+.minimal-wave .bar:nth-child(1) { animation-delay:0s; height:18px; }
+.minimal-wave .bar:nth-child(2) { animation-delay:.1s; height:28px; }
+.minimal-wave .bar:nth-child(3) { animation-delay:.2s; height:36px; }
+.minimal-wave .bar:nth-child(4) { animation-delay:.3s; height:42px; }
+.minimal-wave .bar:nth-child(5) { animation-delay:.4s; height:38px; }
+.minimal-wave .bar:nth-child(6) { animation-delay:.5s; height:28px; }
+.minimal-wave .bar:nth-child(7) { animation-delay:.6s; height:18px; }
+@keyframes wave-bar {
+  0%,100% { transform:scaleY(0.6); background:rgba(20,184,166,.1); }
+  50% { transform:scaleY(1.2); background:rgba(20,184,166,.25); }
+}
+.minimal-dot {
+  width:40px; height:40px; border-radius:50%;
+  background:rgba(20,184,166,.08);
+  border:1px solid rgba(20,184,166,.15);
+  display:flex; align-items:center; justify-content:center;
+  font-size:16px; z-index:2;
+}
+.minimal-dot.active {
+  background:rgba(20,184,166,.15);
+  box-shadow:0 0 30px rgba(20,184,166,.1);
+}
+
+/* ── 状态条 ── */
+.status-strip {
+  display:flex; gap:8px; padding:12px 0 0;
+}
+.status-chip {
+  padding:5px 12px; border-radius:8px; font-size:11px; font-weight:500;
+  background:rgba(255,255,255,.03); color:#6b6b80;
+  border:1px solid rgba(255,255,255,.03);
+}
+.status-chip.active {
+  background:rgba(20,184,166,.06); color:#14b8a6;
+  border-color:rgba(20,184,166,.1);
+}
+
+/* ── 按键 ── */
+.keys-glass {
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;
+}
+.key-g {
+  text-align:center; padding:20px 12px;
+  border-radius:16px;
+  background:rgba(255,255,255,.02);
+  border:1px solid rgba(255,255,255,.03);
+  transition:all .3s;
+}
+.key-g:hover { border-color:rgba(20,184,166,.12); background:rgba(20,184,166,.02); }
+.key-g .cap {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:76px; height:48px; border-radius:10px; margin-bottom:10px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.06);
+  font-size:13px; font-weight:500; color:#eee;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);
+  position:relative; overflow:hidden;
+}
+.key-g .cap .sub { position:absolute; bottom:5px; font-size:7px; color:#555; text-transform:uppercase; letter-spacing:1px; }
+.key-g .cap.teal { border-color:rgba(20,184,166,.2); color:#14b8a6; }
+.key-g .cap.pink { border-color:rgba(236,72,153,.2); color:#ec4899; }
+.key-g .lbl { font-size:13px; font-weight:500; color:#ddd; margin-bottom:3px; }
+.key-g .desc { font-size:11px; color:#6b6b80; }
+
+/* ── 用量卡片 ── */
+.usage-grid {
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;
+}
+.usage-item {
+  background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.03);
+  border-radius:14px; padding:16px; text-align:center;
+}
+.usage-item .num {
+  font-size:28px; font-weight:300; color:#fff;
+  letter-spacing:-1px;
+}
+.usage-item .lbl { font-size:12px; color:#6b6b80; margin-top:4px; }
+.usage-item .bar {
+  width:100%; height:3px; border-radius:2px;
+  background:rgba(255,255,255,.04); margin-top:10px; overflow:hidden;
+}
+.usage-item .bar .fill {
+  height:100%; border-radius:2px;
+  background:rgba(20,184,166,.4); width:66%;
+}
+
+/* ── 托盘 ── */
+.tray-glass {
+  width:200px; margin:0 auto;
+  background:rgba(18,18,30,.95);
+  border:1px solid rgba(255,255,255,.04);
+  border-radius:16px; padding:8px;
+  backdrop-filter:blur(24px);
+}
+.tray-glass .item {
+  display:flex; align-items:center; gap:10px;
+  padding:8px 14px; border-radius:10px; cursor:pointer;
+  font-size:12px; color:#aaa; transition:all .15s;
+}
+.tray-glass .item:hover { background:rgba(255,255,255,.03); color:#eee; }
+.tray-glass .sep { height:1px; background:rgba(255,255,255,.03); margin:4px 10px; }
+
+/* ── 设计标签 ── */
+.design-badge {
+  position:fixed; top:20px; right:20px; z-index:100;
+  padding:6px 16px; border-radius:20px;
+  background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.05);
+  font-size:11px; color:#888; font-weight:500; letter-spacing:1px;
+}
+
+.footer {
+  text-align:center; padding:40px; color:#6b6b80; font-size:12px; z-index:1; position:relative;
+}
+
+@media (max-width:768px) {
+  .gallery { grid-template-columns:1fr; }
+  .info { grid-template-columns:1fr; }
+  .keys-glass { grid-template-columns:1fr; }
+  .usage-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<div class="bg-glow g1"></div>
+<div class="bg-glow g2"></div>
+
+<div class="design-badge">#02 GLASS MINIMAL</div>
+
+<div class="header">
+  <h1>Vox<span>Type</span></h1>
+  <div class="sub">Speak · Type · Done</div>
+</div>
+
+<div class="info">
+  <div class="info-box">
+    <h3>◈ 设计语言</h3>
+    <p>极简玻璃质感。深色渐变背景 + 大面积毛玻璃卡片 + 柔和光晕。Apple/Linear 风格的克制与精致。</p>
+  </div>
+  <div class="info-box">
+    <h3>◈ 核心元素</h3>
+    <p>毛玻璃 (backdrop-filter) · 柔和渐变光晕 · 极简声波条 · 圆角 20px · 低对比度文字层级</p>
+  </div>
+</div>
+
+<div class="gallery">
+  <div class="card">
+    <div class="card-header"><span>登录界面</span><span class="tag">LOGIN</span></div>
+    <div class="card-body">
+      <div class="login-glass">
+        <div class="logo">VK</div>
+        <div class="title">VoxType</div>
+        <div class="field">user@email.com</div>
+        <div class="field" style="opacity:.7">············</div>
+        <div class="btn">
+          <span>进入工作室</span>
+          <span style="font-size:16px;opacity:.7">→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span>主界面 · 待命状态</span><span class="tag">IDLE</span></div>
+    <div class="card-body">
+      <div class="main-glass">
+        <div class="minimal-wave">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+        <div class="minimal-dot active">🎙</div>
+      </div>
+      <div class="status-strip">
+        <div class="status-chip active">● 待命中</div>
+        <div class="status-chip">录音中</div>
+        <div class="status-chip">AI 编辑</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="gallery full">
+  <div class="card">
+    <div class="card-header"><span>快捷键按键</span><span class="tag">KEYCAPS</span></div>
+    <div class="card-body">
+      <div class="keys-glass">
+        <div class="key-g">
+          <div class="cap teal">Alt <span class="sub">PTT</span></div>
+          <div class="lbl">按住说话</div>
+          <div class="desc">青绿色发光边框</div>
+        </div>
+        <div class="key-g">
+          <div class="cap pink">Ctrl+Shift <span class="sub">AI</span></div>
+          <div class="lbl">AI 编辑</div>
+          <div class="desc">粉色发光边框</div>
+        </div>
+        <div class="key-g">
+          <div class="cap" style="width:60px;height:36px;font-size:11px">Esc</div>
+          <div class="lbl">取消</div>
+          <div class="desc">功能键</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="gallery full">
+  <div class="card">
+    <div class="card-header"><span>使用量面板</span><span class="tag">USAGE</span></div>
+    <div class="card-body">
+      <div class="usage-grid">
+        <div class="usage-item">
+          <div class="num">33</div>
+          <div class="lbl">STT 分钟 / 50</div>
+          <div class="bar"><div class="fill"></div></div>
+        </div>
+        <div class="usage-item">
+          <div class="num">18</div>
+          <div class="lbl">AI 调用 / 30</div>
+          <div class="bar"><div class="fill" style="width:60%;background:rgba(236,72,153,.4)"></div></div>
+        </div>
+        <div class="usage-item">
+          <div class="num">12.8k</div>
+          <div class="lbl">已输入文字</div>
+          <div class="bar"><div class="fill" style="width:45%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="gallery full">
+  <div class="card">
+    <div class="card-header"><span>系统托盘</span><span class="tag">TRAY</span></div>
+    <div class="card-body" style="display:flex;justify-content:center">
+      <div class="tray-glass">
+        <div class="item"><span style="color:#14b8a6">○</span> 打开 VoxType</div>
+        <div class="item"><span style="color:#10b981">●</span> 引擎运行中</div>
+        <div class="sep"></div>
+        <div class="item">⚙ 设置</div>
+        <div class="item" style="color:#ef4444">✕ 退出</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">VoxType v0.1 — Glass Minimal Variant · Design Mockup</div>
+</body>
+</html>

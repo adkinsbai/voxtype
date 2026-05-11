@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>VoxType — Cyberpunk Neon 方案</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: #0a0a0f;
+  color: #e0e0f0;
+  overflow-x: hidden;
+}
+
+/* ── 扫描线 ── */
+.scanline {
+  position: fixed; top:0; left:0; width:100%; height:100%;
+  pointer-events:none; z-index:9999;
+  background: repeating-linear-gradient(
+    0deg, transparent, transparent 2px,
+    rgba(20,184,166,.02) 2px, rgba(20,184,166,.02) 4px
+  );
+}
+
+/* ── 头部 ── */
+.header {
+  text-align:center; padding:48px 20px 12px;
+  position:relative;
+}
+.header::after {
+  content:''; position:absolute; bottom:0; left:10%; width:80%;
+  height:1px; background:linear-gradient(90deg,transparent,#14b8a6,transparent);
+}
+.header h1 {
+  font-size:42px; font-weight:800; letter-spacing:4px;
+  background:linear-gradient(135deg,#14b8a6,#06b6d4,#ec4899);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  text-shadow:none; filter:drop-shadow(0 0 30px rgba(20,184,166,.3));
+}
+.header .sub {
+  font-size:13px; color:#6b6b80; margin-top:4px;
+  font-family:'JetBrains Mono',monospace; letter-spacing:6px;
+  text-transform:uppercase;
+}
+
+/* ── 方案说明 ── */
+.info {
+  max-width:800px; margin:32px auto; padding:0 24px;
+  display:grid; grid-template-columns:1fr 1fr; gap:20px;
+}
+.info-box {
+  background:rgba(255,255,255,.03); border:1px solid rgba(20,184,166,.15);
+  border-radius:12px; padding:16px 20px;
+}
+.info-box h3 {
+  font-size:12px; font-weight:600; color:#14b8a6; text-transform:uppercase;
+  letter-spacing:2px; margin-bottom:8px;
+}
+.info-box p { font-size:13px; color:#999; line-height:1.6; }
+
+/* ── 预览网格 ── */
+.gallery {
+  display:grid; grid-template-columns:1fr 1fr; gap:24px;
+  max-width:1100px; margin:40px auto; padding:0 24px;
+}
+.gallery.full { grid-template-columns:1fr; }
+.card {
+  background:rgba(18,18,26,.9); border:1px solid rgba(20,184,166,.12);
+  border-radius:16px; overflow:hidden;
+  backdrop-filter:blur(10px);
+  transition:all .3s;
+}
+.card:hover { border-color:rgba(20,184,166,.35); box-shadow:0 0 40px rgba(20,184,166,.08); }
+.card-header {
+  padding:12px 16px; background:rgba(20,184,166,.04);
+  border-bottom:1px solid rgba(20,184,166,.08);
+  display:flex; justify-content:space-between; align-items:center;
+}
+.card-header span { font-size:11px; color:#6b6b80; font-weight:500; letter-spacing:1px; }
+.card-header .tag {
+  font-size:10px; padding:3px 10px; border-radius:6px;
+  background:rgba(20,184,166,.12); color:#14b8a6;
+  font-weight:600; letter-spacing:1px;
+}
+.card-body { padding:20px; }
+
+/* ── 登录界面预览 ── */
+.login-preview {
+  width:100%; height:260px;
+  background:radial-gradient(ellipse at 50% 30%,#12122a 0%,#0a0a0f 70%);
+  border-radius:12px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; gap:10px;
+  position:relative; overflow:hidden;
+}
+.login-preview::before {
+  content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+  background:conic-gradient(from 0deg,transparent,rgba(20,184,166,.03),transparent,rgba(236,72,153,.03),transparent);
+  animation:spin 8s linear infinite;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+.login-logo {
+  width:52px; height:52px; border-radius:14px;
+  background:linear-gradient(135deg,#14b8a6,#06b6d4);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; font-weight:800; color:#fff; z-index:1;
+  box-shadow:0 0 30px rgba(20,184,166,.3);
+}
+.login-title { font-size:20px; font-weight:700; color:#fff; z-index:1; letter-spacing:2px; }
+.login-input {
+  width:180px; height:32px; border:1px solid rgba(255,255,255,.08);
+  border-radius:8px; background:rgba(255,255,255,.04); z-index:1;
+  display:flex; align-items:center; justify-content:center;
+  font-size:10px; color:#6b6b80;
+}
+.login-btn {
+  width:180px; height:36px; border:none; border-radius:8px;
+  background:linear-gradient(135deg,#14b8a6,#06b6d4); z-index:1;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  font-size:12px; font-weight:600; color:#fff; cursor:pointer;
+  box-shadow:0 0 20px rgba(20,184,166,.2);
+}
+
+/* ── 主界面预览 ── */
+.main-preview {
+  width:100%; height:260px;
+  background:radial-gradient(ellipse at 50% 40%,#12122a 0%,#0a0a0f 70%);
+  border-radius:12px; position:relative; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+/* 声波环 */
+.wave-ring {
+  position:absolute; border-radius:50%;
+  border:1px solid rgba(20,184,166,.15);
+  animation:ring-expand 3s ease-out infinite;
+}
+.wave-ring:nth-child(1) { width:80px; height:80px; animation-delay:0s; }
+.wave-ring:nth-child(2) { width:100px; height:100px; animation-delay:.8s; }
+.wave-ring:nth-child(3) { width:120px; height:120px; animation-delay:1.6s; }
+@keyframes ring-expand {
+  0% { transform:scale(0.5); opacity:.5; }
+  100% { transform:scale(2.5); opacity:0; }
+}
+/* 中心声波圆 */
+.center-circle {
+  width:48px; height:48px; border-radius:50%;
+  background:linear-gradient(135deg,#14b8a6,#06b6d4);
+  display:flex; align-items:center; justify-content:center;
+  font-size:18px; z-index:2;
+  box-shadow:0 0 40px rgba(20,184,166,.4);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { box-shadow:0 0 30px rgba(20,184,166,.3); }
+  50% { box-shadow:0 0 60px rgba(20,184,166,.5); }
+}
+
+/* ── 状态标签行 ── */
+.badges {
+  display:flex; gap:10px; padding:16px 20px;
+  border-top:1px solid rgba(255,255,255,.04);
+}
+.badge {
+  padding:4px 14px; border-radius:20px; font-size:11px; font-weight:500;
+  border:1px solid rgba(255,255,255,.08); color:#999;
+}
+.badge.active { border-color:#14b8a6; color:#14b8a6; background:rgba(20,184,166,.08); }
+
+/* ── 按键 UI 预览 ── */
+.keys-gallery {
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;
+  margin-top:12px;
+}
+.key-card {
+  background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.06);
+  border-radius:12px; padding:16px; text-align:center;
+  transition:all .3s;
+}
+.key-card:hover { border-color:#14b8a6; background:rgba(20,184,166,.04); }
+.key-cap {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:80px; height:50px; border-radius:8px; margin-bottom:10px;
+  font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:600;
+  position:relative;
+}
+.key-cap.cyber {
+  background:linear-gradient(180deg,#1e1e2e 0%,#12121a 100%);
+  border:1px solid rgba(20,184,166,.3);
+  box-shadow:0 4px 0 #0a0a0f, 0 0 20px rgba(20,184,166,.08);
+  color:#14b8a6;
+}
+.key-cap.cyber::after {
+  content:''; position:absolute; top:0; left:0; width:100%; height:50%;
+  background:linear-gradient(180deg,rgba(20,184,166,.06),transparent);
+  border-radius:7px 7px 0 0;
+}
+.key-cap .sub-label {
+  position:absolute; bottom:6px; font-size:7px; color:#6b6b80;
+  letter-spacing:1px; text-transform:uppercase;
+}
+.key-cap.pink {
+  border-color:rgba(236,72,153,.3); color:#ec4899;
+  box-shadow:0 4px 0 #0a0a0f, 0 0 20px rgba(236,72,153,.08);
+}
+.key-cap.pink::after {
+  background:linear-gradient(180deg,rgba(236,72,153,.06),transparent);
+}
+.key-label { font-size:13px; font-weight:600; color:#eee; margin-bottom:4px; }
+.key-desc { font-size:11px; color:#6b6b80; }
+
+/* ── HUD 元素预览 ── */
+.hud-preview {
+  background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.06);
+  border-radius:12px; padding:16px; margin-top:12px;
+}
+.hud-row {
+  display:flex; align-items:center; gap:12px; padding:8px 0;
+  border-bottom:1px solid rgba(255,255,255,.03);
+}
+.hud-row:last-child { border-bottom:none; }
+.hud-icon {
+  width:28px; height:28px; border-radius:6px;
+  display:flex; align-items:center; justify-content:center; font-size:12px;
+}
+.hud-icon.cyan { background:rgba(20,184,166,.12); color:#14b8a6; }
+.hud-icon.pink { background:rgba(236,72,153,.12); color:#ec4899; }
+.hud-icon.green { background:rgba(16,185,129,.12); color:#10b981; }
+.hud-info { flex:1; }
+.hud-info .label { font-size:11px; color:#999; }
+.hud-info .value { font-size:14px; font-weight:600; color:#eee; }
+.hud-bar {
+  width:120px; height:4px; border-radius:2px;
+  background:rgba(255,255,255,.06); overflow:hidden;
+}
+.hud-bar .fill {
+  height:100%; border-radius:2px;
+  background:linear-gradient(90deg,#14b8a6,#06b6d4);
+  width:67%;
+}
+
+/* ── 托盘菜单预览 ── */
+.tray-preview {
+  width:200px; background:rgba(18,18,26,.95);
+  border:1px solid rgba(20,184,166,.15);
+  border-radius:12px; padding:6px; margin-top:12px;
+  backdrop-filter:blur(20px);
+}
+.tray-item {
+  display:flex; align-items:center; gap:10px;
+  padding:8px 12px; border-radius:6px; cursor:pointer;
+  font-size:12px; color:#ccc; transition:all .15s;
+}
+.tray-item:hover { background:rgba(20,184,166,.08); color:#fff; }
+.tray-item.danger:hover { background:rgba(239,68,68,.1); color:#ef4444; }
+.tray-divider { height:1px; background:rgba(255,255,255,.04); margin:4px 8px; }
+
+/* ── 设计标记 ── */
+.design-badge {
+  position:fixed; top:20px; right:20px;
+  padding:6px 16px; border-radius:20px;
+  background:rgba(20,184,166,.1); border:1px solid rgba(20,184,166,.2);
+  font-size:11px; color:#14b8a6; font-weight:600; letter-spacing:1px;
+  z-index:100;
+}
+
+/* ── 页脚 ── */
+.footer {
+  text-align:center; padding:32px; color:#6b6b80; font-size:12px;
+}
+
+@media (max-width:768px) {
+  .gallery { grid-template-columns:1fr; }
+  .info { grid-template-columns:1fr; }
+  .keys-gallery { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<div class="scanline"></div>
+<div class="design-badge">#01 CYBERPUNK NEON</div>
+
+<div class="header">
+  <h1>VOXTYPE</h1>
+  <div class="sub">Speak · Type · Done</div>
+</div>
+
+<div class="info">
+  <div class="info-box">
+    <h3>◈ 设计语言</h3>
+    <p>赛博朋克霓虹风。深色基底 + 青绿/粉色霓虹点缀 + 扫描线 + 发光边框。适合追求视觉冲击力的科技用户。</p>
+  </div>
+  <div class="info-box">
+    <h3>◈ 核心元素</h3>
+    <p>发光按键 (Neon Keycaps) · 扫描线背景 · 动态声波环 · 毛玻璃面板 · HUD 风格数据面板</p>
+  </div>
+</div>
+
+<div class="gallery">
+  <!-- 登录界面 -->
+  <div class="card">
+    <div class="card-header">
+      <span>登录界面</span>
+      <span class="tag">LOGIN</span>
+    </div>
+    <div class="card-body">
+      <div class="login-preview">
+        <div class="login-logo">VK</div>
+        <div class="login-title">VoxType</div>
+        <div class="login-input">user@email.com</div>
+        <div class="login-input" style="opacity:.6">············</div>
+        <div class="login-btn">
+          <span>进入工作室</span>
+          <span>→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主界面 -->
+  <div class="card">
+    <div class="card-header">
+      <span>主界面 · 录音状态</span>
+      <span class="tag">RECORDING</span>
+    </div>
+    <div class="card-body">
+      <div class="main-preview">
+        <div class="wave-ring"></div>
+        <div class="wave-ring"></div>
+        <div class="wave-ring"></div>
+        <div class="center-circle">🎙</div>
+      </div>
+      <div class="badges">
+        <div class="badge active">● 录音中</div>
+        <div class="badge">待命中</div>
+        <div class="badge">AI 编辑</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 按键设计 -->
+<div class="gallery full">
+  <div class="card">
+    <div class="card-header">
+      <span>快捷键按键 UI 设计</span>
+      <span class="tag">KEYCAPS</span>
+    </div>
+    <div class="card-body">
+      <div class="keys-gallery">
+        <div class="key-card">
+          <div class="key-cap cyber">
+            Alt
+            <span class="sub-label">PTT</span>
+          </div>
+          <div class="key-label">按住说话</div>
+          <div class="key-desc">青绿发光键 · 按压动画</div>
+        </div>
+        <div class="key-card">
+          <div class="key-cap pink">
+            Ctrl+Shift
+            <span class="sub-label">AI</span>
+          </div>
+          <div class="key-label">AI 编辑</div>
+          <div class="key-desc">粉色发光键 · 切换模式</div>
+        </div>
+        <div class="key-card">
+          <div class="key-cap cyber" style="width:60px;height:40px;font-size:11px">
+            Esc
+            <span class="sub-label">Cancel</span>
+          </div>
+          <div class="key-label">取消/退出</div>
+          <div class="key-desc">小尺寸功能键</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HUD 面板 -->
+<div class="gallery full">
+  <div class="card">
+    <div class="card-header">
+      <span>HUD 状态面板</span>
+      <span class="tag">HEADS-UP</span>
+    </div>
+    <div class="card-body">
+      <div class="hud-preview">
+        <div class="hud-row">
+          <div class="hud-icon cyan">🎙</div>
+          <div class="hud-info">
+            <div class="label">本月 STT 使用</div>
+            <div class="value">33 / 50 min</div>
+          </div>
+          <div class="hud-bar"><div class="fill" style="width:66%"></div></div>
+        </div>
+        <div class="hud-row">
+          <div class="hud-icon pink">🧠</div>
+          <div class="hud-info">
+            <div class="label">AI 调用次数</div>
+            <div class="value">18 / 30</div>
+          </div>
+          <div class="hud-bar"><div class="fill" style="width:60%;background:linear-gradient(90deg,#ec4899,#d946ef)"></div></div>
+        </div>
+        <div class="hud-row">
+          <div class="hud-icon green">⌨</div>
+          <div class="hud-info">
+            <div class="label">已输入文字</div>
+            <div class="value">12,847 字</div>
+          </div>
+          <div class="hud-bar"><div class="fill" style="width:45%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 托盘菜单 -->
+<div class="gallery full">
+  <div class="card">
+    <div class="card-header">
+      <span>系统托盘菜单</span>
+      <span class="tag">TRAY</span>
+    </div>
+    <div class="card-body" style="display:flex;justify-content:center">
+      <div class="tray-preview">
+        <div class="tray-item">
+          <span style="color:#14b8a6">◉</span> 打开 VoxType
+        </div>
+        <div class="tray-item">
+          <span style="color:#10b981">▶</span> 引擎运行中
+        </div>
+        <div class="tray-divider"></div>
+        <div class="tray-item">
+          <span>⚙</span> 设置
+        </div>
+        <div class="tray-item danger">
+          <span>✕</span> 退出
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  VoxType v0.1 — Cyberpunk Neon Variant · Design Mockup
+</div>
+</body>
+</html>

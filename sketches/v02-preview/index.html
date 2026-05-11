@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>VoxType v0.2 — Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   VoxType v0.2 — Glass Minimal Pro
+   Cream base · Monochrome · Glass cards
+   ═══════════════════════════════════════ */
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#FFFDF5;
+  --bg-alt:#F8F6F0;
+  --fg:#1A1A1E;
+  --fg-dim:#717176;
+  --fg-muted:#A8A8AD;
+  --surface:#FFFFFF;
+  --surface-glass:rgba(255,255,255,0.55);
+  --border:rgba(0,0,0,0.06);
+  --border-glow:rgba(0,0,0,0.04);
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.03),0 1px 2px rgba(0,0,0,0.02);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.04),0 2px 8px rgba(0,0,0,0.02);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.05),0 4px 16px rgba(0,0,0,0.03);
+  --shadow-xl:0 24px 64px rgba(0,0,0,0.06),0 8px 24px rgba(0,0,0,0.04);
+  --radius-sm:6px;
+  --radius-md:10px;
+  --radius-lg:16px;
+  --radius-xl:24px;
+  --font-sans:'Plus Jakarta Sans',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+  --status-idle:#22C55E;
+  --status-recording:#EF4444;
+  --status-ai:#A855F7;
+  --glass-blur:20px;
+  --transition:0.35s cubic-bezier(0.22,1,0.36,1);
+}
+html{font-size:15px}
+body{
+  font-family:var(--font-sans);
+  background:var(--bg);
+  color:var(--fg);
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:32px;
+}
+
+/* ═══ Preview container ═══ */
+.preview-wrap{
+  max-width:1100px;
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  gap:48px;
+}
+
+.section-label{
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--fg-muted);
+  margin-bottom:16px;
+}
+
+/* ═══ Glass card base ═══ */
+.glass{
+  background:var(--surface-glass);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--border-glow);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-lg);
+  transition:var(--transition);
+}
+.glass:hover{
+  box-shadow:var(--shadow-xl);
+  border-color:rgba(0,0,0,0.08);
+}
+
+/* ═══ HEADER / Status bar ═══ */
+.app-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 20px;
+  background:var(--surface-glass);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--border-glow);
+  border-radius:var(--radius-md);
+  box-shadow:var(--shadow-sm);
+}
+
+.header-left{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.status-group{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.status-pulse{
+  width:8px;height:8px;
+  border-radius:50%;
+  background:var(--status-idle);
+  position:relative;
+}
+.status-pulse::after{
+  content:'';
+  position:absolute;
+  inset:-3px;
+  border-radius:50%;
+  border:2px solid var(--status-idle);
+  animation:pulse-ring 2s ease-out infinite;
+}
+@keyframes pulse-ring{
+  0%{transform:scale(1);opacity:0.6}
+  100%{transform:scale(1.8);opacity:0}
+}
+.status-text{
+  font-size:12px;
+  font-weight:500;
+  color:var(--fg-dim);
+}
+.status-dot-recording .status-pulse{background:var(--status-recording)}
+.status-dot-recording .status-pulse::after{border-color:var(--status-recording)}
+
+.header-center{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+}
+.app-title{
+  font-size:14px;
+  font-weight:600;
+  letter-spacing:-0.01em;
+  color:var(--fg);
+}
+
+.dashboard-group{
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+.dash-item{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  color:var(--fg-dim);
+}
+.dash-item .num{
+  font-family:var(--font-mono);
+  font-size:13px;
+  font-weight:600;
+  color:var(--fg);
+}
+.dash-item .label{
+  font-weight:400;
+}
+.dash-divider{
+  width:1px;height:16px;
+  background:var(--border);
+}
+
+/* ═══ SIDEBAR + MAIN layout ═══ */
+.app-body{
+  display:flex;
+  gap:24px;
+  align-items:stretch;
+}
+
+/* Sidebar */
+.sidebar{
+  width:200px;
+  flex-shrink:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:12px;
+  background:var(--surface-glass);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--border-glow);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-md);
+}
+
+.sidebar-brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 10px 16px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:8px;
+}
+.sidebar-brand .mark{
+  width:28px;height:28px;
+  border-radius:var(--radius-sm);
+  background:var(--fg);
+  color:var(--bg);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:11px;
+  font-weight:700;
+  font-family:var(--font-sans);
+  letter-spacing:-0.02em;
+}
+.sidebar-brand .name{
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:-0.01em;
+}
+
+.nav-item{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 10px;
+  border:none;
+  background:transparent;
+  border-radius:var(--radius-sm);
+  font-size:13px;
+  font-weight:500;
+  color:var(--fg-dim);
+  cursor:pointer;
+  transition:var(--transition);
+  font-family:var(--font-sans);
+  text-align:left;
+  width:100%;
+}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:0.6;transition:var(--transition);}
+.nav-item:hover{background:rgba(0,0,0,0.03);color:var(--fg);}
+.nav-item:hover svg{opacity:0.9;}
+.nav-item.active{background:rgba(0,0,0,0.05);color:var(--fg);font-weight:600;}
+.nav-item.active svg{opacity:1;}
+
+.sidebar-footer{
+  margin-top:auto;
+  padding-top:12px;
+  border-top:1px solid var(--border);
+}
+.user-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:4px 0;
+}
+.user-avatar{
+  width:28px;height:28px;
+  border-radius:50%;
+  background:var(--fg);
+  color:var(--bg);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:11px;
+  font-weight:600;
+}
+.user-name{
+  font-size:13px;
+  font-weight:600;
+}
+.user-email{
+  font-size:11px;
+  color:var(--fg-muted);
+}
+
+/* Main area */
+.main-area{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+}
+
+/* Voice Card */
+.voice-card{
+  background:var(--surface-glass);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--border-glow);
+  border-radius:var(--radius-xl);
+  box-shadow:var(--shadow-lg);
+  padding:48px 40px 36px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:20px;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+  transition:var(--transition);
+}
+.voice-card::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 25%, rgba(0,0,0,0.02) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 30% at 80% 70%, rgba(0,0,0,0.01) 0%, transparent 60%);
+  pointer-events:none;
+}
+
+/* Mic icon */
+.mic-ring{
+  width:80px;height:80px;
+  border-radius:50%;
+  background:var(--surface);
+  border:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 2px 12px rgba(0,0,0,0.04);
+  transition:var(--transition);
+  position:relative;
+}
+.mic-ring svg{
+  width:30px;height:30px;
+  color:var(--fg);
+  opacity:0.7;
+}
+
+.state-label{
+  font-size:17px;
+  font-weight:600;
+  letter-spacing:-0.01em;
+}
+.state-sub{
+  font-size:13px;
+  color:var(--fg-dim);
+  font-weight:400;
+}
+
+/* Hotkeys */
+.hotkey-row{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  margin-top:4px;
+}
+.hotkey-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:12px;
+  color:var(--fg-dim);
+}
+kbd{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:36px;
+  height:32px;
+  padding:0 10px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  font-family:var(--font-mono);
+  font-size:11px;
+  font-weight:600;
+  color:var(--fg);
+  box-shadow:0 2px 0 rgba(0,0,0,0.04),0 1px 2px rgba(0,0,0,0.02);
+  transition:var(--transition);
+}
+kbd.pressed{
+  transform:translateY(1px);
+  box-shadow:0 1px 0 rgba(0,0,0,0.04);
+}
+
+/* Engine button */
+.engine-btn{
+  padding:10px 28px;
+  border-radius:var(--radius-md);
+  border:1px solid var(--border);
+  background:var(--surface);
+  font-family:var(--font-sans);
+  font-size:13px;
+  font-weight:600;
+  color:var(--fg);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  transition:var(--transition);
+  box-shadow:var(--shadow-sm);
+}
+.engine-btn:hover{
+  box-shadow:var(--shadow-md);
+  border-color:rgba(0,0,0,0.12);
+}
+.engine-btn .dot{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--fg-muted);
+  transition:var(--transition);
+}
+.engine-btn.active .dot{
+  background:var(--status-idle);
+  animation:pulse-ring 2s ease-out infinite;
+}
+
+/* Quota cards */
+.quota-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.quota-card{
+  padding:20px;
+  background:var(--surface-glass);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--border-glow);
+  border-radius:var(--radius-md);
+  box-shadow:var(--shadow-sm);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  transition:var(--transition);
+}
+.quota-card:hover{
+  box-shadow:var(--shadow-md);
+  border-color:rgba(0,0,0,0.08);
+}
+.quota-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.quota-label{
+  font-size:12px;
+  font-weight:500;
+  color:var(--fg-dim);
+}
+.quota-nums{
+  font-family:var(--font-mono);
+  font-size:13px;
+  font-weight:600;
+  color:var(--fg);
+}
+.quota-nums em{
+  font-style:normal;
+  font-weight:400;
+  font-size:11px;
+  color:var(--fg-muted);
+}
+.quota-bar{
+  height:4px;
+  border-radius:2px;
+  background:var(--border);
+  overflow:hidden;
+}
+.quota-fill{
+  height:100%;
+  border-radius:2px;
+  background:var(--fg);
+  transition:width 0.6s cubic-bezier(0.22,1,0.36,1);
+}
+
+/* Stats row */
+.stats-row{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+.stat-card{
+  padding:16px 14px;
+  background:var(--surface-glass);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--border-glow);
+  border-radius:var(--radius-md);
+  box-shadow:var(--shadow-sm);
+  text-align:center;
+  transition:var(--transition);
+}
+.stat-card:hover{
+  box-shadow:var(--shadow-md);
+}
+.stat-val{
+  font-family:var(--font-mono);
+  font-size:22px;
+  font-weight:600;
+  letter-spacing:-0.02em;
+  margin-bottom:2px;
+}
+.stat-lbl{
+  font-size:11px;
+  color:var(--fg-muted);
+  font-weight:500;
+}
+
+/* Login screen (glass card) */
+.login-screen{
+  max-width:400px;
+  margin:0 auto;
+  width:100%;
+  padding:40px 36px;
+  background:var(--surface-glass);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--border-glow);
+  border-radius:var(--radius-xl);
+  box-shadow:var(--shadow-xl);
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+  text-align:center;
+}
+.login-logo{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-bottom:4px;
+}
+.login-logo .logo-mark{
+  width:36px;height:36px;
+  border-radius:var(--radius-sm);
+  background:var(--fg);
+  color:var(--bg);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+  font-weight:700;
+}
+.login-logo .logo-text{
+  font-size:20px;
+  font-weight:700;
+  letter-spacing:-0.02em;
+}
+.login-title{
+  font-size:22px;
+  font-weight:700;
+  letter-spacing:-0.02em;
+}
+.login-sub{
+  font-size:13px;
+  color:var(--fg-dim);
+  margin-top:-16px;
+}
+.form-group{
+  text-align:left;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.form-group label{
+  font-size:12px;
+  font-weight:600;
+  color:var(--fg-dim);
+}
+.form-group input,.form-group select{
+  padding:10px 14px;
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  font-family:var(--font-sans);
+  font-size:13px;
+  background:var(--surface);
+  color:var(--fg);
+  outline:none;
+  transition:var(--transition);
+}
+.form-group input:focus{
+  border-color:rgba(0,0,0,0.2);
+  box-shadow:0 0 0 3px rgba(0,0,0,0.04);
+}
+.form-options{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.checkbox-wrap{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  color:var(--fg-dim);
+  cursor:pointer;
+}
+.btn-primary{
+  padding:12px 24px;
+  border:none;
+  border-radius:var(--radius-md);
+  background:var(--fg);
+  color:var(--bg);
+  font-family:var(--font-sans);
+  font-size:14px;
+  font-weight:600;
+  cursor:pointer;
+  transition:var(--transition);
+  letter-spacing:-0.01em;
+}
+.btn-primary:hover{
+  opacity:0.9;
+  transform:translateY(-1px);
+  box-shadow:0 4px 16px rgba(0,0,0,0.1);
+}
+.btn-primary:active{
+  transform:translateY(0);
+}
+
+/* Cat mascot — upgraded SVG */
+.cat-mascot{
+  position:fixed;
+  bottom:32px;
+  right:32px;
+  width:64px;
+  height:64px;
+  z-index:100;
+  transition:var(--transition);
+  cursor:pointer;
+  animation:cat-float 4s ease-in-out infinite;
+}
+.cat-mascot:hover{
+  transform:scale(1.08);
+}
+@keyframes cat-float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+}
+.cat-body{
+  fill:var(--fg);
+}
+.cat-ear{
+  fill:var(--fg);
+}
+.cat-eye{
+  fill:var(--bg);
+  animation:cat-blink 3s ease-in-out infinite;
+}
+@keyframes cat-blink{
+  0%,95%,100%{transform:scaleY(1)}
+  97%{transform:scaleY(0.1)}
+}
+
+/* ═══ Pages section ═══ */
+.pages-section{
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+}
+.page-card{
+  padding:24px;
+  background:var(--surface-glass);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--border-glow);
+  border-radius:var(--radius-lg);
+  box-shadow:var(--shadow-md);
+}
+.page-title{
+  font-size:15px;
+  font-weight:700;
+  margin-bottom:16px;
+  letter-spacing:-0.01em;
+}
+
+/* ═══ Page switcher ═══ */
+.page-tabs{
+  display:flex;
+  gap:4px;
+  background:var(--surface-glass);
+  backdrop-filter:blur(var(--glass-blur));
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  border:1px solid var(--border-glow);
+  border-radius:var(--radius-md);
+  box-shadow:var(--shadow-sm);
+  padding:4px;
+  width:fit-content;
+}
+.page-tab{
+  padding:6px 14px;
+  border:none;
+  background:transparent;
+  border-radius:var(--radius-sm);
+  font-family:var(--font-sans);
+  font-size:12px;
+  font-weight:500;
+  color:var(--fg-dim);
+  cursor:pointer;
+  transition:var(--transition);
+}
+.page-tab.active{
+  background:var(--surface);
+  color:var(--fg);
+  box-shadow:var(--shadow-sm);
+}
+.page-tab:hover:not(.active){
+  color:var(--fg);
+}
+.page-content-wrap{display:none}
+.page-content-wrap.active{display:block;animation:fadeIn 0.3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Chart placeholder */
+.chart-placeholder{
+  height:140px;
+  background:rgba(0,0,0,0.02);
+  border-radius:var(--radius-sm);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  color:var(--fg-muted);
+  border:1px dashed var(--border);
+}
+
+/* Settings rows */
+.setting-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 0;
+  border-bottom:1px solid var(--border);
+}
+.setting-row:last-child{border-bottom:none}
+.setting-lbl{
+  font-size:13px;
+  font-weight:500;
+}
+.setting-desc{
+  display:block;
+  font-size:11px;
+  font-weight:400;
+  color:var(--fg-muted);
+  margin-top:1px;
+}
+.setting-val{
+  font-size:12px;
+  color:var(--fg-dim);
+  font-family:var(--font-mono);
+}
+.tier-badge{
+  padding:2px 10px;
+  border-radius:999px;
+  background:rgba(0,0,0,0.05);
+  font-size:11px;
+  font-weight:600;
+  font-family:var(--font-sans);
+}
+.toggle{
+  position:relative;
+  width:36px;height:20px;
+  cursor:pointer;
+}
+.toggle input{display:none}
+.toggle-track{
+  position:absolute;
+  inset:0;
+  border-radius:10px;
+  background:var(--border);
+  transition:var(--transition);
+}
+.toggle-thumb{
+  position:absolute;
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--surface);
+  top:2px;left:2px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.1);
+  transition:var(--transition);
+}
+.toggle input:checked + .toggle-track{background:var(--fg);}
+.toggle input:checked + .toggle-track .toggle-thumb{left:18px;background:var(--bg);}
+
+/* Footer */
+.preview-footer{
+  text-align:center;
+  font-size:11px;
+  color:var(--fg-muted);
+  padding:16px 0 8px;
+  border-top:1px solid var(--border);
+}
+
+/* Responsive */
+@media(max-width:700px){
+  .app-body{flex-direction:column}
+  .sidebar{width:100%;flex-direction:row;gap:0;padding:8px}
+  .sidebar-brand,.sidebar-footer{display:none}
+  .nav-item{justify-content:center;padding:8px}
+  .nav-item span{display:none}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .quota-row{grid-template-columns:1fr}
+  .dashboard-group{gap:10px;font-size:11px}
+  .dash-item .label{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="preview-wrap">
+
+  <!-- Tabs -->
+  <div class="page-tabs" id="pageTabs">
+    <button class="page-tab active" data-page="main">主界面</button>
+    <button class="page-tab" data-page="login">登录页</button>
+    <button class="page-tab" data-page="stats">统计页</button>
+    <button class="page-tab" data-page="settings">设置页</button>
+  </div>
+
+  <!-- ═══ MAIN SCREEN ═══ -->
+  <div class="page-content-wrap active" id="page-main">
+
+    <!-- App header / status bar -->
+    <div class="app-header">
+      <div class="header-left">
+        <div class="status-group">
+          <div class="status-pulse" id="statusDot"></div>
+          <span class="status-text" id="statusText">就绪 · 待机中</span>
+        </div>
+      </div>
+      <div class="app-title">VoxType</div>
+      <div class="dashboard-group">
+        <div class="dash-item">
+          <span class="num">12</span>
+          <span class="label">STT min</span>
+        </div>
+        <div class="dash-divider"></div>
+        <div class="dash-item">
+          <span class="num">8</span>
+          <span class="label">AI 次</span>
+        </div>
+        <div class="dash-divider"></div>
+        <div class="dash-item">
+          <span class="num">3.2k</span>
+          <span class="label">字符</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Body: sidebar + main -->
+    <div class="app-body">
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="mark">VT</div>
+          <span class="name">VoxType</span>
+        </div>
+        <button class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+          <span>语音输入</span>
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>使用统计</span>
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>订阅套餐</span>
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>设置</span>
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>帮助</span>
+        </button>
+        <button class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>反馈</span>
+        </button>
+        <div class="sidebar-footer">
+          <div class="user-row">
+            <div class="user-avatar">U</div>
+            <div>
+              <div class="user-name">user@voxtype</div>
+              <div class="user-email">基础版</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main content -->
+      <div class="main-area">
+
+        <!-- Voice card -->
+        <div class="voice-card">
+          <div class="mic-ring">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </div>
+          <div class="state-label">待机中</div>
+          <div class="state-sub">按住 <kbd>Alt</kbd> 开始录音</div>
+          <div class="hotkey-row">
+            <div class="hotkey-item">
+              <kbd>Alt</kbd><span>录音</span>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <div class="hotkey-item">
+              <kbd>Ctrl</kbd><span style="font-size:10px;opacity:0.5">+</span><kbd>Shift</kbd><span>AI 编辑</span>
+            </div>
+          </div>
+          <button class="engine-btn">
+            <span class="dot"></span>启动引擎
+          </button>
+        </div>
+
+        <!-- Quota -->
+        <div class="quota-row">
+          <div class="quota-card">
+            <div class="quota-header">
+              <span class="quota-label">语音识别 (STT)</span>
+              <span class="quota-nums">12 / 50 <em>min</em></span>
+            </div>
+            <div class="quota-bar"><div class="quota-fill" style="width:24%"></div></div>
+          </div>
+          <div class="quota-card">
+            <div class="quota-header">
+              <span class="quota-label">AI 处理</span>
+              <span class="quota-nums">8 / 30 <em>次</em></span>
+            </div>
+            <div class="quota-bar"><div class="quota-fill" style="width:27%"></div></div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-row">
+          <div class="stat-card"><div class="stat-val">47</div><div class="stat-lbl">累计录音</div></div>
+          <div class="stat-card"><div class="stat-val">28</div><div class="stat-lbl">AI 调用</div></div>
+          <div class="stat-card"><div class="stat-val">8.2k</div><div class="stat-lbl">处理文字</div></div>
+          <div class="stat-card"><div class="stat-val">2.1h</div><div class="stat-lbl">节省时间</div></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ LOGIN SCREEN ═══ -->
+  <div class="page-content-wrap" id="page-login">
+    <div class="login-screen">
+      <div class="login-logo">
+        <div class="logo-mark">VT</div>
+        <span class="logo-text">VoxType</span>
+      </div>
+      <div class="login-title">欢迎回来</div>
+      <div class="login-sub">登录以继续使用语音键盘</div>
+      <div class="form-group">
+        <label>邮箱</label>
+        <input type="email" placeholder="your@email.com" value="user@voxtype.com">
+      </div>
+      <div class="form-group">
+        <label>密码</label>
+        <input type="password" placeholder="••••••••" value="········">
+      </div>
+      <div class="form-options">
+        <label class="checkbox-wrap">
+          <input type="checkbox" checked style="accent-color:var(--fg)">
+          <span>记住我</span>
+        </label>
+      </div>
+      <button class="btn-primary">登录</button>
+      <div style="font-size:12px;color:var(--fg-muted);cursor:pointer">没有账号？立即注册</div>
+    </div>
+  </div>
+
+  <!-- ═══ STATS PAGE ═══ -->
+  <div class="page-content-wrap" id="page-stats">
+    <div class="pages-section">
+      <div class="page-card">
+        <div class="page-title">使用趋势（近 14 天）</div>
+        <div class="chart-placeholder">📊 Chart.js 趋势图区域</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="page-card">
+          <div class="page-title">功能分布</div>
+          <div class="chart-placeholder" style="height:120px">📊 饼图区域</div>
+        </div>
+        <div class="page-card">
+          <div class="page-title">当前订阅</div>
+          <div style="padding:8px 0">
+            <div style="font-size:13px;font-weight:600">基础版 · Free</div>
+            <div style="font-size:12px;color:var(--fg-dim);margin-top:4px">12 / 50 STT 分钟</div>
+            <div class="quota-bar" style="margin-top:8px"><div class="quota-fill" style="width:24%"></div></div>
+            <div style="font-size:11px;color:var(--fg-muted);margin-top:8px">升级以获取更多额度</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SETTINGS PAGE ═══ -->
+  <div class="page-content-wrap" id="page-settings">
+    <div class="pages-section">
+      <div class="page-card">
+        <div class="page-title">账户</div>
+        <div class="setting-row">
+          <div class="setting-lbl">邮箱</div>
+          <div class="setting-val">user@voxtype.com</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-lbl">套餐</div>
+          <span class="tier-badge">FREE</span>
+        </div>
+        <div class="setting-row">
+          <div class="setting-lbl">本月 STT 用量</div>
+          <div class="setting-val">12 / 50 min</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-lbl">本月 AI 用量</div>
+          <div class="setting-val">8 / 30 次</div>
+        </div>
+      </div>
+      <div class="page-card">
+        <div class="page-title">系统</div>
+        <div class="setting-row">
+          <div class="setting-lbl">
+            <span>开机自启</span>
+            <span class="setting-desc">Windows 启动时自动运行 VoxType</span>
+          </div>
+          <label class="toggle">
+            <input type="checkbox">
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+      </div>
+      <div class="page-card">
+        <div class="page-title">热键设置</div>
+        <div class="setting-row">
+          <div class="setting-lbl">
+            <span>语音录入 (PTT)</span>
+            <span class="setting-desc">按住说话，松手提交识别</span>
+          </div>
+          <kbd style="cursor:pointer;min-width:56px">左 Alt</kbd>
+        </div>
+        <div class="setting-row" style="border-bottom:none">
+          <div class="setting-lbl">
+            <span>AI 编辑</span>
+            <span class="setting-desc">按住说编辑指令，松手自动修改上文</span>
+          </div>
+          <kbd style="cursor:pointer;min-width:56px">Ctrl+Shift</kbd>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Footer ═══ -->
+  <div class="preview-footer">VoxType v0.2 · Glass Minimal Pro · 奶油白单色系 · 极宽松排版</div>
+
+</div>
+
+<!-- Cat Mascot (upgraded SVG) -->
+<svg class="cat-mascot" viewBox="0 0 64 64" fill="none">
+  <!-- Body -->
+  <ellipse class="cat-body" cx="32" cy="38" rx="18" ry="16"/>
+  <!-- Ears -->
+  <path class="cat-ear" d="M16 22 L10 8 L24 18 Z"/>
+  <path class="cat-ear" d="M48 22 L54 8 L40 18 Z"/>
+  <!-- Eyes -->
+  <ellipse class="cat-eye" cx="24" cy="32" rx="3.5" ry="5"/>
+  <ellipse class="cat-eye" cx="40" cy="32" rx="3.5" ry="5"/>
+  <!-- Pupils -->
+  <circle cx="24" cy="32" r="2" fill="var(--fg)"/>
+  <circle cx="40" cy="32" r="2" fill="var(--fg)"/>
+  <!-- Nose -->
+  <ellipse cx="32" cy="38" rx="2" ry="1.5" fill="var(--fg)"/>
+  <!-- Whiskers -->
+  <line x1="10" y1="36" x2="22" y2="37" stroke="var(--fg)" stroke-width="0.8" opacity="0.4"/>
+  <line x1="10" y1="40" x2="22" y2="40" stroke="var(--fg)" stroke-width="0.8" opacity="0.4"/>
+  <line x1="54" y1="36" x2="42" y2="37" stroke="var(--fg)" stroke-width="0.8" opacity="0.4"/>
+  <line x1="54" y1="40" x2="42" y2="40" stroke="var(--fg)" stroke-width="0.8" opacity="0.4"/>
+</svg>
+
+<script>
+// Page switching
+document.querySelectorAll('.page-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.page-content-wrap').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('page-' + tab.dataset.page).classList.add('active');
+  });
+});
+
+// Engine button toggle
+document.querySelectorAll('.engine-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.classList.toggle('active');
+    const dot = btn.querySelector('.dot');
+    const text = btn.querySelector('span:last-child');
+    if (btn.classList.contains('active')) {
+      text.textContent = '引擎工作中';
+      document.querySelector('#statusText').textContent = '就绪 · 引擎已启动';
+    } else {
+      text.textContent = '启动引擎';
+      document.querySelector('#statusText').textContent = '就绪 · 待机中';
+    }
+  });
+});
+
+// Keycap press animation
+document.querySelectorAll('kbd').forEach(k => {
+  k.addEventListener('mousedown', () => k.classList.add('pressed'));
+  k.addEventListener('mouseup', () => k.classList.remove('pressed'));
+  k.addEventListener('mouseleave', () => k.classList.remove('pressed'));
+});
+</script>
+
+</body>
+</html>

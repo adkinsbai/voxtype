@@ -1,0 +1,22 @@
+stt:
+  provider: xunfei
+  app_id: "baf02ba0"
+  api_key: "2da75cd52e84fc0c09471cb5660532d7"
+  api_secret: "YjUwNzk0N2U5MWZlNzIzMGNmMjBlYTA2"
+  language: zh_cn
+llm:
+  provider: zhipuai
+  api_key: "8cf43ecee8284d6797f59727e22bb8ff.Sq4OzDRBc53qQd0e"
+  model: glm-4-flash
+audio:
+  mode: ptt
+  ptt_key: alt_l
+  edit_key: alt_r
+  device: auto
+typing:
+  method: unicode
+
+cloud:
+  email: "1099063450@qq.com"
+  password: "a13199119065"
+  base_url: "http://150.158.146.192"
