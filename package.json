@@ -20,6 +20,7 @@
     "productName": "VoxType",
     "files": [
       "**/*",
+      "secrets.js",
       "!node_modules/electron-builder/**",
       "!dist/**"
     ],

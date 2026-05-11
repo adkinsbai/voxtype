@@ -1,4 +1,4 @@
-const { app, BrowserWindow, globalShortcut, ipcMain, Tray, nativeImage, Menu, dialog } = require('electron');
+const { app, BrowserWindow, globalShortcut, ipcMain, Tray, nativeImage, Menu, dialog, safeStorage } = require('electron');
 const path = require('path');
 const { spawn, execSync } = require('child_process');
 const fs = require('fs');
@@ -11,24 +11,35 @@ function isAdmin() {
 }
 
 // ═══════════════════════════════════════════════════════════
-// 硬编码配置（用户不可见）
+// 配置（API Key 从 secrets.js 读取，勿硬编码）
 // ═══════════════════════════════════════════════════════════
 const CLOUD_BASE = 'http://150.158.146.192';
 
 const DEFAULT_PTT_KEY  = 'alt_l';
 const DEFAULT_EDIT_KEY = 'alt_r';
 
+// secrets.js 位于 app.asar 内（electron-builder files 已显式包含）
+let _secrets = { xunfei: {}, zhipuai: {} };
+try {
+  _secrets = require('./secrets.js');
+} catch (e) {
+  // 开发环境缺少 secrets.js 时给出提示，不崩溃
+  console.warn('[secrets] secrets.js not found — API keys will be empty');
+}
+
 function buildYaml(pttKey, editKey) {
+  const x = _secrets.xunfei;
+  const z = _secrets.zhipuai;
   return `stt:
   provider: xunfei
-  app_id: "baf02ba0"
-  api_key: "2da75cd52e84fc0c09471cb5660532d7"
-  api_secret: "YjUwNzk0N2U5MWZlNzIzMGNmMjBlYTA2"
-  language: zh_cn
+  app_id: "${x.app_id || ''}"
+  api_key: "${x.api_key || ''}"
+  api_secret: "${x.api_secret || ''}"
+  language: ${x.language || 'zh_cn'}
 llm:
   provider: zhipuai
-  api_key: "8cf43ecee8284d6797f59727e22bb8ff.Sq4OzDRBc53qQd0e"
-  model: glm-4-flash
+  api_key: "${z.api_key || ''}"
+  model: ${z.model || 'glm-4-flash'}
 audio:
   mode: ptt
   ptt_key: ${pttKey || DEFAULT_PTT_KEY}
@@ -81,13 +92,35 @@ let state = loadState();
 let isQuitting = false;
 
 function loadState() {
-  try { if (fs.existsSync(STATE_JSON)) return JSON.parse(fs.readFileSync(STATE_JSON,'utf-8')); }
-  catch(e){}
+  try {
+    if (fs.existsSync(STATE_JSON)) {
+      const s = JSON.parse(fs.readFileSync(STATE_JSON, 'utf-8'));
+      // 密码解密在 app.whenReady() 后调用 decryptStatePassword()
+      return s;
+    }
+  } catch(e) {}
   return { email: '', token: '', password: '', remember: false, pttKey: DEFAULT_PTT_KEY, editKey: DEFAULT_EDIT_KEY };
 }
+
+function decryptStatePassword() {
+  if (!state.password_enc) return;
+  try {
+    if (safeStorage.isEncryptionAvailable()) {
+      state.password = safeStorage.decryptString(Buffer.from(state.password_enc, 'base64'));
+    }
+  } catch(e) {}
+}
+
 function saveState() {
-  try { fs.mkdirSync(USER_DATA, { recursive: true }); fs.writeFileSync(STATE_JSON, JSON.stringify(state)); }
-  catch(e){}
+  try {
+    fs.mkdirSync(USER_DATA, { recursive: true });
+    const toSave = { ...state };
+    if (state.remember && state.password && safeStorage.isEncryptionAvailable()) {
+      toSave.password_enc = safeStorage.encryptString(state.password).toString('base64');
+      toSave.password = '';  // 不以明文落盘
+    }
+    fs.writeFileSync(STATE_JSON, JSON.stringify(toSave));
+  } catch(e) {}
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -567,20 +600,91 @@ ipcMain.handle('close-window', () => {
   if (mainWin) mainWin.close();
 });
 
+// ── 历史记录 ──────────────────────────────────────────────────
+const HISTORY_PATH = path.join(os.homedir(), '.voice-keyboard', 'history.jsonl');
+ipcMain.handle('get-history', (e, limit = 200) => {
+  try {
+    if (!fs.existsSync(HISTORY_PATH)) return { ok: true, data: [] };
+    const lines = fs.readFileSync(HISTORY_PATH, 'utf-8').split('\n');
+    const entries = lines
+      .filter(l => l.trim())
+      .slice(-limit)
+      .map(l => { try { return JSON.parse(l); } catch { return null; } })
+      .filter(Boolean)
+      .reverse();
+    return { ok: true, data: entries };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+// ── 备忘录 ────────────────────────────────────────────────────
+const MEMOS_PATH = path.join(os.homedir(), '.voice-keyboard', 'memos.json');
+ipcMain.handle('get-memos', () => {
+  try {
+    if (!fs.existsSync(MEMOS_PATH)) return { ok: true, data: {} };
+    const data = JSON.parse(fs.readFileSync(MEMOS_PATH, 'utf-8'));
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+ipcMain.handle('delete-memo', (e, key) => {
+  try {
+    if (!fs.existsSync(MEMOS_PATH)) return { ok: false, error: '无备忘录文件' };
+    const data = JSON.parse(fs.readFileSync(MEMOS_PATH, 'utf-8'));
+    delete data[key];
+    fs.writeFileSync(MEMOS_PATH, JSON.stringify(data, null, 2), 'utf-8');
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
 // ═══════════════════════════════════════════════════════════
 // 启动
 // ═══════════════════════════════════════════════════════════
 app.whenReady().then(() => {
-  if (!isAdmin()) {
-    dialog.showErrorBox('VoxType 需要管理员权限', '请通过桌面快捷方式或开始菜单启动 VoxType，以确保全局快捷键正常工作。');
-    app.quit();
-    return;
-  }
+  decryptStatePassword();
   createTray();
   createWindow();
+  if (!isAdmin()) {
+    // 无管理员权限：窗口打开后通知渲染层显示提权提示，不启动引擎
+    mainWin.once('ready-to-show', () => {
+      mainWin.show();
+      setTimeout(() => mainWin.webContents.send('need-elevation'), 500);
+    });
+    return;
+  }
   initKeyboardHooks();
   ensureYaml();
   if (state.token) { ensureYaml(); setTimeout(startAgent, 1500); }
+});
+
+ipcMain.handle('relaunch-as-admin', () => {
+  const { exec } = require('child_process');
+  const os = require('os');
+  const tmpVbs = path.join(os.tmpdir(), 'voxtype_elevate.vbs');
+
+  // 打包后直接启动 exe；开发模式传 app 目录作为参数
+  const exePath = process.execPath.replace(/"/g, '""');
+  const appArg  = app.isPackaged ? '' : app.getAppPath().replace(/"/g, '""');
+  const vbs = [
+    'Set oShell = CreateObject("Shell.Application")',
+    `oShell.ShellExecute "${exePath}", "${appArg}", "", "runas", 1`,
+  ].join('\r\n');
+
+  fs.writeFileSync(tmpVbs, vbs, 'utf-8');
+
+  exec(`cscript //NoLogo //B "${tmpVbs}"`, (err) => {
+    try { fs.unlinkSync(tmpVbs); } catch {}
+    if (err) {
+      // 用户点了"否"或其他错误，不退出，按钮恢复
+      mainWin && mainWin.webContents.send('elevation-failed');
+    } else {
+      setTimeout(() => app.quit(), 800);
+    }
+  });
 });
 
 app.on('will-quit', () => { stopAgent(); uIOhook.stop(); globalShortcut.unregisterAll(); });

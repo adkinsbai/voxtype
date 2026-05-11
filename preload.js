@@ -29,4 +29,11 @@ setRemember: (on) => ipcRenderer.invoke('set-remember', on),
   onCatState: (cb) => ipcRenderer.on('cat-state', (e, s) => cb(s)),
   onLog: (cb) => ipcRenderer.on('log', (e, m) => cb(m)),
   onAgentStatus: (cb) => ipcRenderer.on('agent-status', (e, s) => cb(s)),
+
+  getHistory: (limit) => ipcRenderer.invoke('get-history', limit),
+  getMemos: () => ipcRenderer.invoke('get-memos'),
+  deleteMemo: (key) => ipcRenderer.invoke('delete-memo', key),
+  relaunchAsAdmin: () => ipcRenderer.invoke('relaunch-as-admin'),
+  onNeedElevation: (cb) => ipcRenderer.once('need-elevation', cb),
+  onElevationFailed: (cb) => ipcRenderer.on('elevation-failed', cb),
 });

@@ -723,6 +723,8 @@ kbd:active {
 .tuto-step .num { font-size: 10px; color: var(--fg-dim); font-weight: 700; margin-bottom: 2px; }
 .tuto-step .title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
 .tuto-step .desc { font-size: 12px; color: var(--fg-dim); line-height: 1.5; }
+.tuto-section-title { font-size: 13px; font-weight: 700; margin: 14px 0 6px; color: var(--fg); }
+.tuto-note { font-size: 11px; color: var(--fg-dim); padding: 6px 10px; background: rgba(0,0,0,0.03); border-radius: var(--radius-sm); margin-bottom: 8px; }
 
 .faq-item { border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 6px; overflow: hidden; }
 .faq-q {
@@ -753,3 +755,74 @@ kbd:active {
 .fb-item .cat { font-size: 10px; text-transform: uppercase; font-weight: 700; color: var(--fg-dim); margin-bottom: 2px; }
 .fb-item .txt { font-size: 12px; color: var(--fg); margin-bottom: 2px; line-height: 1.4; }
 .fb-item .meta { font-size: 10px; color: var(--fg-muted); }
+
+/* ══ History ═════════════════════════════════════════════════ */
+.history-list { display: flex; flex-direction: column; gap: 4px; }
+.history-item {
+  display: grid; grid-template-columns: 18px 36px 1fr 80px;
+  align-items: center; gap: 8px;
+  padding: 7px 12px; border-radius: var(--radius-sm);
+  background: rgba(0,0,0,0.02); font-size: 12px;
+}
+.history-item:hover { background: rgba(0,0,0,0.05); }
+.history-status { font-size: 11px; text-align: center; font-weight: 700; }
+.status-ok   { color: #22c55e; }
+.status-err  { color: #ef4444; }
+.status-empty{ color: var(--fg-muted); }
+.history-mode { color: var(--fg-dim); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
+.history-text { color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.history-time { color: var(--fg-muted); font-size: 10px; text-align: right; }
+.empty-tip { padding: 32px; text-align: center; color: var(--fg-muted); font-size: 12px; }
+
+/* ══ Memos ═══════════════════════════════════════════════════ */
+.memo-tip {
+  font-size: 11px; color: var(--fg-muted); padding: 6px 14px 10px;
+  border-bottom: 1px solid rgba(0,0,0,0.06); margin-bottom: 6px;
+}
+.memos-list { display: flex; flex-direction: column; gap: 6px; }
+.memo-item {
+  display: grid; grid-template-columns: 120px 1fr auto;
+  align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: var(--radius-sm);
+  background: rgba(0,0,0,0.02);
+}
+.memo-item:hover { background: rgba(0,0,0,0.05); }
+.memo-key { font-size: 11px; font-weight: 600; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.memo-val { font-size: 12px; color: var(--fg); }
+.memo-del { font-size: 11px; color: var(--fg-muted); padding: 2px 8px; }
+.memo-del:hover { color: #ef4444; }
+
+/* ══ Card header ═════════════════════════════════════════════ */
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.card-title { font-size: 13px; font-weight: 600; color: var(--fg); }
+.btn-ghost { background: none; border: 1px solid rgba(0,0,0,0.12); border-radius: 6px; padding: 3px 10px; font-size: 11px; color: var(--fg-dim); cursor: pointer; }
+.btn-ghost:hover { background: rgba(0,0,0,0.05); }
+
+/* ══ Elevation Overlay ═══════════════════════════════════════ */
+#elevation-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: rgba(0,0,0,0.65); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+}
+.elevation-box {
+  background: var(--bg-card, #fff); border-radius: 16px;
+  padding: 36px 32px; max-width: 340px; width: 90%;
+  text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.elevation-icon { font-size: 40px; margin-bottom: 12px; }
+.elevation-title { font-size: 16px; font-weight: 700; margin: 0 0 10px; color: var(--fg, #111); }
+.elevation-desc { font-size: 12px; color: var(--fg-dim, #555); line-height: 1.6; margin: 0 0 6px; }
+.elevation-desc-sub { font-size: 11px; color: var(--fg-muted, #999); margin: 0 0 20px; }
+.elevation-btn {
+  width: 100%; padding: 11px; border-radius: 10px;
+  background: var(--accent, #2563eb); color: #fff;
+  border: none; font-size: 13px; font-weight: 600; cursor: pointer;
+  margin-bottom: 8px; transition: opacity .15s;
+}
+.elevation-btn:hover { opacity: .88; }
+.elevation-btn:disabled { opacity: .5; cursor: not-allowed; }
+.elevation-skip {
+  background: none; border: none; font-size: 11px;
+  color: var(--fg-muted, #999); cursor: pointer; padding: 4px;
+}
+.elevation-skip:hover { color: var(--fg-dim, #555); }

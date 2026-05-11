@@ -9,6 +9,18 @@
 </head>
 <body>
 
+<!-- ── 权限提示遮罩 ── -->
+<div id="elevation-overlay" style="display:none">
+  <div class="elevation-box">
+    <div class="elevation-icon">🔐</div>
+    <h2 class="elevation-title">需要管理员权限</h2>
+    <p class="elevation-desc">VoxType 需要管理员权限才能安装全局键盘钩子，以便 Alt 键录音和 Ctrl+Shift AI 编辑功能正常工作。</p>
+    <p class="elevation-desc-sub">点击下方按钮，Windows 会弹出权限确认窗口，点"是"即可。</p>
+    <button class="elevation-btn" id="elevation-grant-btn">授予管理员权限并重启</button>
+    <button class="elevation-skip" id="elevation-skip-btn">暂不授权（快捷键功能将不可用）</button>
+  </div>
+</div>
+
 <!-- ── 登录页 ── -->
 <div id="login-screen">
   <div class="login-wrap">
@@ -80,6 +92,14 @@
       <button class="nav-item active" data-page="home">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
         语音输入
+      </button>
+      <button class="nav-item" data-page="history">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        历史记录
+      </button>
+      <button class="nav-item" data-page="memos">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        备忘录
       </button>
       <button class="nav-item" data-page="stats">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -194,6 +214,35 @@
             </div>
           </div>
 
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div class="page" id="page-history">
+        <div class="page-content">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">转写历史</span>
+              <button class="btn-ghost" id="history-refresh-btn" onclick="loadHistory()">刷新</button>
+            </div>
+            <div id="history-empty" class="empty-tip" style="display:none">暂无记录</div>
+            <div id="history-list" class="history-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMOS -->
+      <div class="page" id="page-memos">
+        <div class="page-content">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">语音备忘录</span>
+              <button class="btn-ghost" id="memos-refresh-btn" onclick="loadMemos()">刷新</button>
+            </div>
+            <div class="memo-tip">通过语音说"帮我记住 XXX"来添加备忘录</div>
+            <div id="memos-empty" class="empty-tip" style="display:none">暂无备忘录</div>
+            <div id="memos-list" class="memos-list"></div>
+          </div>
         </div>
       </div>
 

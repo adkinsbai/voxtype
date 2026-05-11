@@ -98,6 +98,8 @@ function navigate(page) {
   $('#page-title').textContent = PAGE_TITLES[page] || page;
   if (page === 'stats')    loadStats();
   if (page === 'sub')      loadSub();
+  if (page === 'history')  loadHistory();
+  if (page === 'memos')    loadMemos();
   if (page === 'settings') loadSettings();
   if (page === 'help')     loadHelp();
   if (page === 'feedback') loadFeedback();
@@ -224,14 +226,21 @@ async function loadSub() {
     const curTier = cur.ok ? cur.subscription?.tier : null;
     pg.innerHTML = plans.plans.map((p, i) => {
       const isCurrent = p.name === curTier;
+      const isFree = p.price === 0 || p.id === 'free';
+      const price = isFree ? 0 : (p.price_monthly != null ? p.price_monthly / 100 : p.price || 0);
+      // 从 stt_minutes / ai_calls 合成功能列表
+      const features = p.features || [
+        `语音转文字：${p.stt_minutes ?? '—'} 分钟/月`,
+        `AI 编辑：${p.ai_calls ?? '—'} 次/月`,
+      ];
       return `<div class="plan-card${isCurrent ? ' current' : ''}">
         ${isCurrent ? '<div class="plan-badge">当前</div>' : ''}
         <div class="plan-name">${p.name||'FREE'}</div>
-        <div class="plan-price">¥${p.price||0}<span> /月</span></div>
+        <div class="plan-price">${isFree ? '免费' : ('¥'+price)}<span>${isFree ? '' : ' /月'}</span></div>
         <div class="plan-desc">${p.description||''}</div>
-        ${(p.features||[]).map(f=>`<div class="plan-feat"><span class="check">✓</span>${f}</div>`).join('')}
+        ${features.map(f=>`<div class="plan-feat"><span class="check">✓</span>${f}</div>`).join('')}
         <button class="plan-btn${isCurrent?' current-btn':''}" ${isCurrent?'disabled':''} onclick="${isCurrent?'':('upgrade('+(i+1)+')')}">
-          ${isCurrent ? '当前套餐' : p.price===0 ? '免费使用' : '升级套餐'}
+          ${isCurrent ? '当前套餐' : isFree ? '免费使用' : '升级套餐'}
         </button>
       </div>`;
     }).join('');
@@ -352,21 +361,27 @@ async function loadHelp() {
   const r  = await window.vk.getTutorial();
   if (r.ok && r.tutorial) {
     const t = r.tutorial;
-    tp.innerHTML = '<div class="card-title">使用指南</div>';
-    if (t.steps) tp.innerHTML += t.steps.map((s, i) =>
-      `<div class="tuto-step">
-        <div class="num">STEP ${i+1}</div>
-        <div class="title">${s.title||''}</div>
-        <div class="desc">${s.description||s.content||''}</div>
-      </div>`
-    ).join('');
+    tp.innerHTML = `<div class="card-title">${t.title || '使用指南'}</div>`;
+    // 后端返回 sections[]（每节含 title + steps[]），前端逐节展示
+    const sections = t.sections || (t.steps ? [{ title: '', steps: t.steps }] : []);
+    sections.forEach((sec, si) => {
+      if (sec.title) tp.innerHTML += `<div class="tuto-section-title">${sec.title}</div>`;
+      if (sec.steps) tp.innerHTML += sec.steps.map((s, i) =>
+        `<div class="tuto-step">
+          <div class="num">STEP ${i+1}</div>
+          <div class="desc">${typeof s === 'string' ? s : (s.description||s.content||s.title||'')}</div>
+        </div>`
+      ).join('');
+      if (sec.note) tp.innerHTML += `<div class="tuto-note">${sec.note}</div>`;
+      if (sec.content) tp.innerHTML += `<div class="tuto-step"><div class="desc">${sec.content}</div></div>`;
+    });
     const fq = $('#faq-list');
     if (t.faq) fq.innerHTML = t.faq.map(q =>
       `<div class="faq-item">
         <button class="faq-q" onclick="toggleFaq(this)">
-          <span>${q.question||''}</span><span class="arrow">▾</span>
+          <span>${q.question || q.q || ''}</span><span class="arrow">▾</span>
         </button>
-        <div class="faq-a">${q.answer||''}</div>
+        <div class="faq-a">${q.answer || q.a || ''}</div>
       </div>`
     ).join('');
   } else {
@@ -447,6 +462,61 @@ function setCatState(s) {
   if (s === 'done') setTimeout(() => setCatState('idle'), 2500);
 }
 
+// ── 历史记录 ───────────────────────────────────────────────────
+const MODE_LABELS = { dictate: '听写', edit: '编辑', ai: 'AI', polish: '润色' };
+const STATUS_ICONS = { ok: '✓', empty: '─', error: '✗' };
+
+async function loadHistory() {
+  const res = await window.vk.getHistory(200);
+  const list = $('#history-list');
+  const empty = $('#history-empty');
+  if (!res.ok || !res.data.length) {
+    list.innerHTML = '';
+    empty.style.display = '';
+    return;
+  }
+  empty.style.display = 'none';
+  list.innerHTML = res.data.map(entry => {
+    const d = new Date(entry.ts * 1000);
+    const time = d.toLocaleString('zh-CN', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+    const icon = STATUS_ICONS[entry.status] || '?';
+    const mode = MODE_LABELS[entry.mode] || entry.mode;
+    const statusClass = entry.status === 'ok' ? 'status-ok' : entry.status === 'error' ? 'status-err' : 'status-empty';
+    return `<div class="history-item">
+      <span class="history-status ${statusClass}">${icon}</span>
+      <span class="history-mode">${mode}</span>
+      <span class="history-text">${entry.text || (entry.detail || '(空)')}</span>
+      <span class="history-time">${time}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── 备忘录 ─────────────────────────────────────────────────────
+async function loadMemos() {
+  const res = await window.vk.getMemos();
+  const list = $('#memos-list');
+  const empty = $('#memos-empty');
+  if (!res.ok || !Object.keys(res.data).length) {
+    list.innerHTML = '';
+    empty.style.display = '';
+    return;
+  }
+  empty.style.display = 'none';
+  list.innerHTML = Object.entries(res.data).map(([key, val]) =>
+    `<div class="memo-item">
+      <div class="memo-key">${key}</div>
+      <div class="memo-val">${val}</div>
+      <button class="btn-ghost memo-del" data-key="${key}">删除</button>
+    </div>`
+  ).join('');
+  list.querySelectorAll('.memo-del').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      await window.vk.deleteMemo(btn.dataset.key);
+      loadMemos();
+    });
+  });
+}
+
 window.vk.onCatState(s => setCatState(s));
 
 window.vk.onAgentStatus(s => {
@@ -456,6 +526,24 @@ window.vk.onAgentStatus(s => {
 });
 
 window.vk.onLog(m => console.log('[agent]', m));
+
+// ── 权限提示 ────────────────────────────────────────────────
+window.vk.onNeedElevation(() => {
+  const overlay = $('#elevation-overlay');
+  overlay.style.display = 'flex';
+  $('#elevation-grant-btn').addEventListener('click', () => {
+    $('#elevation-grant-btn').textContent = '正在请求权限…';
+    $('#elevation-grant-btn').disabled = true;
+    window.vk.relaunchAsAdmin();
+  });
+  window.vk.onElevationFailed(() => {
+    $('#elevation-grant-btn').textContent = '授予管理员权限并重启';
+    $('#elevation-grant-btn').disabled = false;
+  });
+  $('#elevation-skip-btn').addEventListener('click', () => {
+    overlay.style.display = 'none';
+  });
+});
 
 // ── Init ───────────────────────────────────────────────────
 $('#remember-me').addEventListener('change', async e => {
